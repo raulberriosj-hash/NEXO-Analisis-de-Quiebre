@@ -35,7 +35,6 @@ const RESPONSABLES = {
   Inelcom:     { label: 'Inelcom',       tono: 'inelcom' },
   Compartida:  { label: 'Compartida',    tono: 'compartida' },
   Determinar:  { label: 'Por determinar', tono: 'neutral' },
-  Cierre:      { label: 'Candidato a cierre', tono: 'cierre' },
   Finalizado:  { label: 'Finalizado',    tono: 'finalizado' },
 };
 
@@ -231,6 +230,7 @@ const PROYECTOS = [
       { estado: 'pendiente', titulo: 'Responsabilidad reportada', detalle: 'No es posible confirmarla con la información disponible.', evidencia: 'Quiebre NEXO · 20/11' },
     ],
     diagnostico: 'Información insuficiente. El quiebre dice que TIGO tiene la HEM, pero no hay tarea que lo respalde. Se requiere revisión del supervisor.',
+    tituloAccion: 'Confirmar estado de la HEM',
     accion: 'Solicitar al JP que confirme el estado de la HEM y cree la tarea correspondiente.',
     quiebreSugerido: null,
     reglas: ['PRV-01 · HEM sin tarea'],
@@ -363,7 +363,7 @@ const PROYECTOS = [
     servicio: 'Internet y telefonía IP', flujo: 'Cierre',
     implementacion: 100, diasCC: 23, tareasAbiertas: 0, documentos: 14,
     reportado: { resp: 'TIGO', quiebre: 'Cierre cliente' },
-    detectado: { resp: 'Cierre', quiebre: 'Por validar cierre' },
+    detectado: { resp: 'Inelcom', quiebre: 'Por validar cierre' },
     resultado: 'oportunidad', motivo: 'Sin bloqueos',
     resumen: 'Los tres flujos están finalizados y no hay tareas abiertas. El proyecto cumple las condiciones para gestionar el término.',
     flujos: [
@@ -377,7 +377,7 @@ const PROYECTOS = [
       { estado: 'cumple', titulo: 'Tareas abiertas', detalle: 'No hay tareas abiertas.', evidencia: 'GIT · 17/12' },
       { estado: 'inconsistente', titulo: 'Responsabilidad reportada', detalle: 'TIGO no tiene actividades pendientes.', evidencia: 'Quiebre NEXO · 01/12' },
     ],
-    diagnostico: 'No se identifican actividades bloqueantes. El proyecto es candidato a cierre y depende solo de la gestión del JP.',
+    diagnostico: 'No se identifican actividades bloqueantes. El proyecto es una oportunidad de cierre y depende solo de la gestión del JP.',
     accion: 'Gestionar el término del proyecto en NEXO.',
     quiebreSugerido: 'Flujos de facturación, proveedores y monitoreo finalizados. Proyecto en gestión de término por parte de Inelcom.',
     reglas: ['CIE-01 · Condiciones de cierre'],
@@ -648,7 +648,7 @@ const PROYECTOS = [
     servicio: 'Red de datos', flujo: 'Cierre',
     implementacion: 100, diasCC: 35, tareasAbiertas: 0, documentos: 15,
     reportado: { resp: 'TIGO', quiebre: 'Cierre cliente' },
-    detectado: { resp: 'Cierre', quiebre: 'Por validar cierre' },
+    detectado: { resp: 'Inelcom', quiebre: 'Por validar cierre' },
     resultado: 'oportunidad', motivo: 'Sin bloqueos',
     resumen: 'Todos los flujos están finalizados y no hay tareas abiertas. Candidato a término.',
     flujos: [
@@ -673,7 +673,7 @@ const PROYECTOS = [
     servicio: 'Enlace de respaldo', flujo: 'Cierre',
     implementacion: 100, diasCC: 40, tareasAbiertas: 0, documentos: 12,
     reportado: { resp: 'Inelcom', quiebre: 'Adjuntar evidencia' },
-    detectado: { resp: 'Cierre', quiebre: 'Adjuntar evidencia final' },
+    detectado: { resp: 'Inelcom', quiebre: 'Adjuntar evidencia final' },
     resultado: 'oportunidad', motivo: 'Falta evidencia final',
     resumen: 'Flujos finalizados. Solo falta adjuntar la evidencia final para cerrar.',
     flujos: [
@@ -685,7 +685,7 @@ const PROYECTOS = [
       { estado: 'cumple', titulo: 'Flujos finalizados', detalle: 'Los tres flujos están finalizados.', evidencia: '3 tareas cerradas' },
       { estado: 'pendiente', titulo: 'Evidencia final', detalle: 'Falta el documento de conformidad.', evidencia: 'Sin documento' },
     ],
-    diagnostico: 'Candidato a cierre una vez adjunta la evidencia final.',
+    diagnostico: 'Oportunidad de cierre una vez adjunta la evidencia final.',
     accion: 'Adjuntar la evidencia final y gestionar el término.',
     quiebreSugerido: null,
     reglas: ['CIE-01 · Condiciones de cierre'],
@@ -698,7 +698,7 @@ const PROYECTOS = [
     servicio: 'Internet dedicado', flujo: 'Cierre',
     implementacion: 100, diasCC: 31, tareasAbiertas: 0, documentos: 11,
     reportado: { resp: 'TIGO', quiebre: 'Cierre cliente' },
-    detectado: { resp: 'Cierre', quiebre: 'Paso a producción' },
+    detectado: { resp: 'Inelcom', quiebre: 'Paso a producción' },
     resultado: 'oportunidad', motivo: 'Correo de paso a producción',
     resumen: 'Flujos finalizados. Falta enviar el correo de paso a producción para cerrar.',
     flujos: [
@@ -710,7 +710,7 @@ const PROYECTOS = [
       { estado: 'cumple', titulo: 'Flujos finalizados', detalle: 'Los tres flujos están finalizados.', evidencia: '3 tareas cerradas' },
       { estado: 'pendiente', titulo: 'Paso a producción', detalle: 'No se registra el correo de paso a producción.', evidencia: 'Sin correo' },
     ],
-    diagnostico: 'Candidato a cierre una vez enviado el correo de paso a producción.',
+    diagnostico: 'Oportunidad de cierre una vez enviado el correo de paso a producción.',
     accion: 'Enviar el correo de paso a producción.',
     quiebreSugerido: null,
     reglas: ['CIE-01 · Condiciones de cierre'],
@@ -723,7 +723,7 @@ const PROYECTOS = [
     servicio: 'Conectividad rural', flujo: 'Cierre',
     implementacion: 100, diasCC: 26, tareasAbiertas: 0, documentos: 13,
     reportado: { resp: 'Inelcom', quiebre: 'Cierre cliente' },
-    detectado: { resp: 'Cierre', quiebre: 'Cerrar en NEXO' },
+    detectado: { resp: 'Inelcom', quiebre: 'Cerrar en NEXO' },
     resultado: 'oportunidad', motivo: 'Documentación completa',
     resumen: 'Documentación completa y flujos finalizados. Solo falta cerrar el proyecto en NEXO.',
     flujos: [

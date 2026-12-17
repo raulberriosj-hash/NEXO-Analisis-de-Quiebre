@@ -165,19 +165,25 @@
     <main id="main" class="page" tabindex="-1"></main>
   </div>
 
-  <!-- Panel lateral: vista previa de proyecto y asistente de escalamiento -->
-  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
-    <div class="drawer__head">
-      <div>
-        <p class="drawer__eyebrow" id="drawer-eyebrow"></p>
-        <h2 class="drawer__title" id="drawer-title"></h2>
+  <!-- Modal: vista rápida de proyecto y asistente de escalamiento -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="modal__head">
+        <div class="modal__ruta" id="modal-ruta"></div>
+        <div class="modal__tools">
+          <span id="modal-abrir"></span>
+          <button type="button" class="icon-btn" id="modal-close" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
       </div>
-      <button type="button" class="icon-btn" id="drawer-close" aria-label="Cerrar panel"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div class="modal__body" id="modal-body">
+        <div class="modal__main">
+          <h2 class="modal__title" id="modal-title"></h2>
+          <div class="modal__content" id="modal-main"></div>
+        </div>
+        <aside class="modal__side" id="modal-side" aria-label="Detalles"></aside>
+      </div>
     </div>
-    <div class="drawer__body" id="drawer-body"></div>
-    <div class="drawer__foot" id="drawer-foot"></div>
-  </aside>
+  </div>
 
   <!-- Explicación de la IA (etiqueta ✦ IA) -->
   <div class="ai-pop" id="ai-pop" role="dialog" aria-label="Cómo se generó este contenido" hidden></div>

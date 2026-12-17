@@ -51,6 +51,7 @@
     auditor: { filtro: 'todos', jp: '', q: '' },
     cont: { flujo: 'todos', jp: '' },
     chat: [],                                      // preguntas ya respondidas
+    borradores: {},                                // correos editados, por proyecto
     chatAmplio: false,                             // copiloto a todo el ancho
   };
   /* Por ahora las tres pantallas se ven con ambos perfiles. Para volver a
@@ -69,7 +70,7 @@
   const ir = h => { if (location.hash === h) render(); else location.hash = h; };
 
   function render() {
-    cerrarDrawer(true); cerrarAi();
+    cerrarModal(true); cerrarAi();
     const r = ruta();
     const main = $('#main');
     let html, titulo, crumbs = '';
@@ -114,7 +115,7 @@
      ------------------------------------------------------------------------ */
   const tagResultado = (k, lg) => {
     const r = RESULTADOS[k];
-    return `<span class="tag tag--${r.tono}${lg ? ' tag--lg' : ''}">${ic(r.icono)}${esc(r.label)}</span>`;
+    return `<span class="tag tag--${r.tono} tag--estado${lg ? ' tag--lg' : ''}">${ic(r.icono)}${esc(r.label)}</span>`;
   };
   const tagResp = k => {
     const r = RESPONSABLES[k] || { label: k, tono: 'neutral' };
@@ -864,31 +865,41 @@
   function abrirEscalamiento(id) {
     const m = CORREOS[id]; const p = P[id];
     const item = COPILOTO.find(c => c.id === 'escalar').items.find(i => i.id === id);
+    const borrador = state.borradores[id] || m;
     const aiInfo = { que: 'Borrador de correo de seguimiento según el estado de la solicitud y el destinatario responsable.', fuentes: 'Notas, correos y tareas de GIT; plazo del flujo.', reglas: 'Seguimiento de escalamiento' };
-    abrirDrawer({
-      eyebrow: 'Asistente de escalamiento',
-      titulo: `${id} · ${m.tema}`,
+    abrirModal({
+      ruta: `<button type="button" class="modal__id" data-preview="${id}">${ic('i-briefcase')}${id}</button><span class="modal__sep" aria-hidden="true">/</span><span>${ic('i-mail')}Correo de seguimiento</span>`,
+      abrir: `<a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/documentos/correo">Ver correos del proyecto</a>`,
+      titulo: item.accion,
       cuerpo: `
-        <div class="facts">
-          <div class="fact"><span class="fact__label">Último seguimiento</span><span class="fact__value">${esc(m.ultimo)}</span></div>
-          <div class="fact"><span class="fact__label">Destinatario sugerido</span><span class="fact__value">${esc(m.destinatario)}</span></div>
-          <div class="fact"><span class="fact__label">Acción</span><span class="fact__value">${esc(item.accion)}</span></div>
-          <div class="fact"><span class="fact__label">Cliente</span><span class="fact__value">${esc(p.cliente)}</span></div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between"><h3 class="section-title">Correo generado por IA</h3>${aiLabel(aiInfo)}</div>
-        <div class="field"><label for="mail-asunto">Asunto</label><input id="mail-asunto" class="input" value="${esc(m.asunto)}"></div>
-        <div class="field"><label for="mail-cuerpo">Mensaje</label><textarea id="mail-cuerpo" class="input" rows="13">${esc(m.cuerpo)}</textarea></div>
-        <p class="caveat">${ic('i-info')}Revisa y ajusta el borrador antes de enviarlo desde tu correo. NEXO AI no envía correos.</p>
-        <div class="quiebre">
-          <div class="quiebre__row"><span class="field__label">Quiebre sugerido para NEXO</span>${aiLabel({ que: 'Texto de quiebre que refleja el seguimiento enviado.', fuentes: 'Notas, correos y tareas de GIT.', reglas: 'Seguimiento de escalamiento' })}</div>
-          <p>${esc(m.quiebre)}</p>
-          <div class="quiebre__row">
-            <span class="caveat">${ic('i-info')}Actualiza el quiebre en NEXO después de enviar el correo.</span>
-            ${botonCopiar(m.quiebre, 'Copiar quiebre', 'Quiebre copiado: pégalo en NEXO')}
+        <section class="modal__sec">
+          <div class="modal__sec-head"><h3 class="section-title">1. Envía el correo</h3>${aiLabel(aiInfo)}</div>
+          <div class="field"><label for="mail-asunto">Asunto</label><input id="mail-asunto" class="input" data-borrador="${id}" value="${esc(borrador.asunto)}"></div>
+          <div class="field"><label for="mail-cuerpo">Mensaje</label><textarea id="mail-cuerpo" class="input" data-borrador="${id}" rows="13">${esc(borrador.cuerpo)}</textarea></div>
+          <div class="modal__acciones">
+            <button type="button" class="btn btn--primary" data-copiar-correo>${ic('i-copy')}Copiar correo</button>
+            <span class="caveat">NEXO AI no envía correos: pégalo en el tuyo.</span>
           </div>
-        </div>`,
-      pie: `<a class="btn btn--secondary" href="#/proyecto/${id}/documentos/correo">Ver proyecto</a>
-            <button type="button" class="btn btn--primary" data-copiar-correo>${ic('i-copy')}Copiar correo</button>`,
+        </section>
+        <section class="modal__sec">
+          <div class="modal__sec-head"><h3 class="section-title">2. Actualiza el quiebre en NEXO</h3>${aiLabel({ que: 'Texto de quiebre que refleja el seguimiento enviado.', fuentes: 'Notas, correos y tareas de GIT.', reglas: 'Seguimiento de escalamiento' })}</div>
+          ${cajaQuiebre(m.quiebre)}
+        </section>`,
+      lado: `
+        <div class="modal__estado"><span class="tag tag--warning tag--estado tag--lg">${ic('i-clock')}Sin respuesta</span><span class="muted">${item.dias} días</span></div>
+        <section class="modal__card">
+          <h3 class="section-title">Detalles</h3>
+          <dl class="props">
+            ${prop('Enviar a', esc(m.destinatario))}
+            ${prop('Último seguimiento', esc(m.ultimo))}
+            ${prop('Solicitud', esc(m.tema))}
+            ${prop('Responsable actual', tagResp(p.detectado.resp))}
+            ${prop('Cliente', esc(p.cliente))}
+            ${prop('Flujo', esc(p.flujo))}
+            ${prop('En Cierre Cliente', `${p.diasCC} días`)}
+          </dl>
+        </section>
+        ${actividad(p, true)}`,
     });
   }
 
@@ -936,7 +947,7 @@
           </div>
           ${items.length ? items.map(p => `
             <button type="button" class="kcard" data-preview="${p.id}">
-              <span class="kcard__top"><span class="kcard__id">${p.id}</span>${tagResp(col.id === 'cierre' ? 'Cierre' : (col.id === 'espera' ? 'TIGO' : 'Inelcom'))}</span>
+              <span class="kcard__top"><span class="kcard__id">${p.id}</span>${tagResp(col.id === 'espera' ? 'TIGO' : 'Inelcom')}</span>
               <span class="kcard__title">${esc(p.kanban.accion)}</span>
               <span class="muted">${esc(p.kanban.motivo)}</span>
               <span class="kcard__foot">
@@ -949,52 +960,122 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Panel lateral, explicación de la IA, eventos e inicio
+     8. Modal, explicación de la IA, eventos e inicio
      ------------------------------------------------------------------------ */
+  /* Modal de dos columnas: a la izquierda lo que hay que hacer y por qué;
+     a la derecha el estado y los datos de consulta. */
   let foco = null;
-  function abrirDrawer({ eyebrow, titulo, cuerpo, pie }) {
-    foco = document.activeElement;
-    $('#drawer-eyebrow').textContent = eyebrow;
-    $('#drawer-title').textContent = titulo;
-    $('#drawer-body').innerHTML = cuerpo;
-    $('#drawer-foot').innerHTML = pie || '';
-    $('#drawer').hidden = false; $('#drawer-backdrop').hidden = false;
-    $('#drawer-close').focus();
+  function abrirModal({ ruta, abrir, titulo, cuerpo, lado }) {
+    cerrarAi();
+    if ($('#modal-backdrop').hidden) foco = document.activeElement;
+    $('#modal-ruta').innerHTML = ruta;
+    $('#modal-abrir').innerHTML = abrir;
+    $('#modal-title').textContent = titulo;
+    $('#modal-main').innerHTML = cuerpo;
+    $('#modal-side').innerHTML = lado;
+    $('#modal-backdrop').hidden = false;
+    $$('.sidebar, .app').forEach(x => { x.inert = true; });
+    $$('#modal-body, .modal__main, #modal-side').forEach(x => { x.scrollTop = 0; });
+    $('#modal').focus();
   }
-  function cerrarDrawer(silencio) {
-    if ($('#drawer').hidden) return;
-    $('#drawer').hidden = true; $('#drawer-backdrop').hidden = true;
+  function cerrarModal(silencio) {
+    if ($('#modal-backdrop').hidden) return;
+    $('#modal-backdrop').hidden = true;
+    $$('.sidebar, .app').forEach(x => { x.inert = false; });
     cerrarAi();
     $$('.row.is-open').forEach(r => r.classList.remove('is-open'));
     if (!silencio && foco && document.contains(foco)) foco.focus();
   }
+  /* El tabulador no sale del modal */
+  function retenerFoco(e) {
+    const els = $$('#modal a[href], #modal button, #modal input, #modal textarea, #modal summary').filter(x => x.getClientRects().length);
+    const i = els.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); els[els.length - 1].focus(); }
+    else if (!e.shiftKey && i === els.length - 1) { e.preventDefault(); els[0].focus(); }
+  }
 
-  /* Vista previa de proyecto (Auditor y Continuidad) */
+  const prop = (label, valor) => `<div class="props__row"><dt>${label}</dt><dd>${valor}</dd></div>`;
+  const cajaQuiebre = texto => `
+    <div class="quiebre">
+      <p>${esc(texto)}</p>
+      <div>${botonCopiar(texto, 'Copiar quiebre', 'Quiebre copiado: pégalo en NEXO')}</div>
+    </div>`;
+  const actividad = (p, plegada) => {
+    const lista = `<ol class="timeline">${p.cambios.map(c => `<li><span class="timeline__date">${esc(c.fecha)}</span><div class="timeline__body"><span class="timeline__who">${esc(c.autor)}</span> <span class="meta">· ${esc(c.fuente)}</span><div>${esc(c.texto)}</div></div></li>`).join('')}</ol>`;
+    return plegada
+      ? `<details class="modal__card modal__fold"><summary>Actividad reciente${ic('i-chevron-right')}</summary>${lista}</details>`
+      : `<section class="modal__sec"><h3 class="section-title">Actividad reciente</h3>${lista}</section>`;
+  };
+
+  /* Vista rápida de proyecto (Auditor y Continuidad) */
   function abrirVistaPrevia(id) {
     const p = P[id];
     $$('.row.is-open').forEach(r => r.classList.remove('is-open'));
     $(`.row[data-preview="${id}"]`)?.classList.add('is-open');
-    abrirDrawer({
-      eyebrow: `Vista previa · JP ${p.jp}`,
-      titulo: `${p.id} · ${p.cliente}`,
+    const faltan = p.validaciones.filter(v => v.estado !== 'cumple');
+    const cumplen = p.validaciones.length - faltan.length;
+    const check = v => `
+      <li>
+        <span class="checks__icon checks__icon--${v.estado}">${ic(ICONO_VAL[v.estado])}</span>
+        <div><div class="checks__title">${esc(v.titulo)}</div><div class="muted">${esc(v.detalle)}</div></div>
+        <span class="checks__state ${TEXTO_VAL[v.estado][1]}">${TEXTO_VAL[v.estado][0]}</span>
+      </li>`;
+    const mismo = p.reportado.quiebre === p.detectado.quiebre;
+    abrirModal({
+      ruta: `<span>${esc(p.flujo)}</span><span class="modal__sep" aria-hidden="true">/</span><a class="modal__id" href="#/proyecto/${id}/resumen">${ic('i-briefcase')}${id}</a>`,
+      abrir: `<a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/auditoria">Ver proyecto completo</a>`,
+      titulo: p.tituloAccion || p.kanban?.accion || p.detectado.quiebre,
       cuerpo: `
-        <div style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap">${tagResultado(p.resultado, true)}<span class="muted">${esc(p.motivo)}</span></div>
-        <div class="facts">
-          <div class="fact"><span class="fact__label">Flujo</span><span class="fact__value">${esc(p.flujo)}</span></div>
-          <div class="fact"><span class="fact__label">Días en Cierre Cliente</span><span class="fact__value">${p.diasCC}</span></div>
-        </div>
-        <div class="vs vs--compact">
-          <div class="vs__box"><span class="vs__label">${ic('i-user')}Reportado</span><div>${tagResp(p.reportado.resp)}</div><span class="vs__quiebre">${esc(p.reportado.quiebre)}</span></div>
-          <span class="vs__arrow">${ic('i-arrow-right')}</span>
-          <div class="vs__box vs__box--ai"><span class="vs__label">${ic('i-sparkles')}Detectado</span><div>${tagResp(p.detectado.resp)}</div><span class="vs__quiebre">${esc(p.detectado.quiebre)}</span></div>
-        </div>
-        <div class="ai-block">
-          <div class="ai-block__head"><h3 class="ai-block__title">Diagnóstico</h3>${aiLabel({ que: 'Diagnóstico de la responsabilidad efectiva.', fuentes: 'GIT (tareas, notas y adjuntos) y quiebre de NEXO.', reglas: p.reglas.join(' · ') })}</div>
+        <section class="modal__sec">
+          <h3 class="section-title">Próxima acción</h3>
+          <p class="modal__lead">${esc(p.accion)}</p>
+          <div class="modal__acciones">
+            ${CORREOS[id] ? `<button type="button" class="btn btn--primary btn--sm" data-escalar="${id}">${ic('i-mail')}Generar correo</button>` : ''}
+            <a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/documentos">${ic('i-file-text')}Documentos</a>
+            <a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/tareas">${ic('i-list-checks')}Tareas</a>
+            <a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/notas">${ic('i-note')}Notas</a>
+          </div>
+        </section>
+        <section class="modal__sec">
+          <div class="modal__sec-head"><h3 class="section-title">Diagnóstico</h3>${aiLabel({ que: 'Diagnóstico de la responsabilidad efectiva.', fuentes: 'GIT (tareas, notas y adjuntos) y quiebre de NEXO.', reglas: p.reglas.join(' · ') })}</div>
           <p>${esc(p.diagnostico)}</p>
-        </div>
-        <div class="next"><div class="next__head">${ic('i-target')}Próxima acción</div><p class="next__text">${esc(p.accion)}</p></div>`,
-      pie: `<a class="btn btn--secondary" href="#/proyecto/${p.id}/documentos">${ic('i-file-text')}Documentos</a>
-            <a class="btn btn--primary" href="#/proyecto/${p.id}/auditoria">Ver proyecto completo${ic('i-arrow-right')}</a>`,
+        </section>
+        ${p.quiebreSugerido ? `
+        <section class="modal__sec">
+          <div class="modal__sec-head"><h3 class="section-title">Quiebre sugerido para NEXO</h3>${aiLabel({ que: 'Propuesta de texto de quiebre según la última gestión identificada.', fuentes: 'Notas y tareas de GIT.', reglas: p.reglas.join(' · ') })}</div>
+          ${cajaQuiebre(p.quiebreSugerido)}
+        </section>` : ''}
+        ${faltan.length ? `
+        <section class="modal__sec">
+          <h3 class="section-title">Por resolver <span class="modal__n">${faltan.length}</span></h3>
+          <ul class="checks">${faltan.map(check).join('')}</ul>
+        </section>` : ''}
+        ${actividad(p)}`,
+      lado: `
+        <div class="modal__estado">${tagResultado(p.resultado, true)}<span class="muted">${esc(p.motivo)}</span></div>
+        <section class="modal__card">
+          <h3 class="section-title">Detalles</h3>
+          <dl class="props">
+            ${prop('Responsable actual', tagResp(p.detectado.resp))}
+            ${prop('Quiebre en NEXO', `${tagResp(p.reportado.resp)}<span>${esc(p.reportado.quiebre)}</span>`)}
+            ${mismo || p.detectado.resp === 'Determinar' ? '' : prop('Quiebre detectado', esc(p.detectado.quiebre))}
+            ${prop('Cliente', esc(p.cliente))}
+            ${prop('Servicio', esc(p.servicio))}
+            ${prop('Jefe de proyecto', esc(p.jp))}
+            ${prop('En Cierre Cliente', `${p.diasCC} días`)}
+            ${prop('Tareas abiertas', p.tareasAbiertas)}
+            ${prop('Documentos', p.documentos)}
+          </dl>
+        </section>
+        <details class="modal__card modal__fold">
+          <summary>Situación por flujo${ic('i-chevron-right')}</summary>
+          <dl class="props">${p.flujos.map(f => prop(esc(f.flujo), `<span>${esc(f.situacion)}</span>${tagResp(f.resp)}`)).join('')}</dl>
+        </details>
+        ${cumplen ? `
+        <details class="modal__card modal__fold">
+          <summary>Validaciones cumplidas <span class="modal__n">${cumplen}</span>${ic('i-chevron-right')}</summary>
+          <ul class="checks">${p.validaciones.filter(v => v.estado === 'cumple').map(check).join('')}</ul>
+        </details>` : ''}`,
     });
   }
 
@@ -1074,14 +1155,16 @@
       $$('[data-flujo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.flujo === state.cont.flujo)));
       return;
     }
-    if (t.closest('#drawer-close') || t.id === 'drawer-backdrop') cerrarDrawer();
+    if (t.closest('#modal-close') || t.closest('#modal a[href]')) cerrarModal();
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (!$('#ai-pop').hidden) cerrarAi(); else cerrarDrawer(); }
+    if (e.key === 'Escape') { if (!$('#ai-pop').hidden) cerrarAi(); else cerrarModal(); }
+    if (e.key === 'Tab' && !$('#modal-backdrop').hidden && $('#ai-pop').hidden) retenerFoco(e);
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.row')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('input', e => {
+    if (e.target.matches('[data-borrador]')) state.borradores[e.target.dataset.borrador] = { asunto: $('#mail-asunto').value, cuerpo: $('#mail-cuerpo').value };
     if (e.target.matches('[data-filtro-q]')) { state.auditor.q = e.target.value; refrescarAuditor(); }
   });
   document.addEventListener('change', e => {
@@ -1089,6 +1172,9 @@
     if (e.target.matches('[data-cont-jp]')) { state.cont.jp = e.target.value; $('#board').innerHTML = tableroHtml(); }
   });
   $('#main').addEventListener('scroll', cerrarAi);
+  $('#modal').addEventListener('scroll', cerrarAi, true);
+  /* Cierra solo si el clic empieza fuera del modal (no al seleccionar texto y soltar afuera) */
+  $('#modal-backdrop').addEventListener('mousedown', e => { if (e.target.id === 'modal-backdrop') { e.preventDefault(); cerrarModal(); } });
   window.addEventListener('resize', cerrarAi);
 
   $('#rol').addEventListener('change', e => { setRol(e.target.value); state.origen = null; ir(`#/${inicio()}`); });
