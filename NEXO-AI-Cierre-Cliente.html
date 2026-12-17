@@ -1110,8 +1110,8 @@ details.evid .table { border: 1px solid var(--border-strong); border-top: 0; bor
         <div class="sidenav__group">
           <span class="sidenav__heading"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="sidenav__label">NEXO AI</span></span>
           <ul>
-            <li data-roles="jp"><a href="#/copiloto" class="sidenav__link" data-ruta="copiloto"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg><span class="sidenav__label">Copiloto JP</span></a></li>
-            <li data-roles="supervisor"><a href="#/auditor" class="sidenav__link" data-ruta="auditor"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="sidenav__label">Auditor AI</span></a></li>
+            <li data-roles="jp supervisor"><a href="#/copiloto" class="sidenav__link" data-ruta="copiloto"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg><span class="sidenav__label">Copiloto JP</span></a></li>
+            <li data-roles="jp supervisor"><a href="#/auditor" class="sidenav__link" data-ruta="auditor"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="sidenav__label">Auditor AI</span></a></li>
             <li data-roles="jp supervisor"><a href="#/continuidad" class="sidenav__link" data-ruta="continuidad"><svg class="ic" aria-hidden="true"><use href="#i-kanban"/></svg><span class="sidenav__label">Continuidad</span></a></li>
           </ul>
         </div>
@@ -2066,9 +2066,11 @@ const COLUMNAS = [
     chat: [],                                      // preguntas ya respondidas
     chatAmplio: false,                             // copiloto a todo el ancho
   };
+  /* Por ahora las tres pantallas se ven con ambos perfiles. Para volver a
+     limitarlas, ajustar `roles` aquí y `data-roles` en el sidebar (index.html). */
   const VISTAS = {
-    copiloto:    { titulo: 'Copiloto JP',  roles: ['jp'] },
-    auditor:     { titulo: 'Auditor AI',   roles: ['supervisor'] },
+    copiloto:    { titulo: 'Copiloto JP',  roles: ['jp', 'supervisor'] },
+    auditor:     { titulo: 'Auditor AI',   roles: ['jp', 'supervisor'] },
     continuidad: { titulo: 'Continuidad',  roles: ['jp', 'supervisor'] },
   };
   const inicio = () => PERFILES[state.rol].inicio;

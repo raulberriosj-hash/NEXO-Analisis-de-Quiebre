@@ -53,9 +53,11 @@
     chat: [],                                      // preguntas ya respondidas
     chatAmplio: false,                             // copiloto a todo el ancho
   };
+  /* Por ahora las tres pantallas se ven con ambos perfiles. Para volver a
+     limitarlas, ajustar `roles` aquí y `data-roles` en el sidebar (index.html). */
   const VISTAS = {
-    copiloto:    { titulo: 'Copiloto JP',  roles: ['jp'] },
-    auditor:     { titulo: 'Auditor AI',   roles: ['supervisor'] },
+    copiloto:    { titulo: 'Copiloto JP',  roles: ['jp', 'supervisor'] },
+    auditor:     { titulo: 'Auditor AI',   roles: ['jp', 'supervisor'] },
     continuidad: { titulo: 'Continuidad',  roles: ['jp', 'supervisor'] },
   };
   const inicio = () => PERFILES[state.rol].inicio;

@@ -22,7 +22,7 @@ python3 tools/standalone.py
 
 ## Módulos
 
-El rol se elige en el perfil del sidebar (Jefe de proyecto / Supervisor) y cambia los módulos visibles.
+El rol se elige en el perfil del sidebar (Jefe de proyecto / Supervisor) y cambia la pantalla de inicio y los datos de Continuidad. Por ahora las tres pantallas se ven con ambos perfiles; la columna Perfil indica para quién está pensada cada una.
 
 | Módulo | Ruta | Perfil | Págs. del PDF |
 |---|---|---|---|
