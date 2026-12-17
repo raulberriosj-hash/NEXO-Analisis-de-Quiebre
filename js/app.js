@@ -1,0 +1,1100 @@
+/* ==========================================================================
+   NEXO AI · Cierre Cliente — interfaz
+   Navegación por hash (#/auditor, #/copiloto, #/continuidad,
+   #/proyecto/CHI-02481/auditoria). Lee los datos de js/data.js.
+   Índice:
+     1. Utilidades           5. Vista de proyecto
+     2. Estado y navegación  6. Copiloto JP y escalamiento
+     3. Piezas comunes       7. Continuidad
+     4. Auditor AI           8. Panel lateral, IA, eventos e inicio
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  /* ------------------------------------------------------------------------
+     1. Utilidades
+     ------------------------------------------------------------------------ */
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const P = Object.fromEntries(PROYECTOS.map(p => [p.id, p]));
+  const store = {
+    get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } },
+  };
+
+  function toast(texto, icono = 'i-circle-check') {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `${ic(icono)}<span>${esc(texto)}</span>`;
+    $('#toasts').append(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  async function copiar(texto, aviso) {
+    try { await navigator.clipboard.writeText(texto); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    toast(aviso);
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Estado y navegación
+     ------------------------------------------------------------------------ */
+  const state = {
+    rol: store.get('nexoai-rol', 'jp') === 'supervisor' ? 'supervisor' : 'jp',
+    origen: null,                                  // vista desde la que se abrió un proyecto
+    auditor: { filtro: 'todos', jp: '', q: '' },
+    cont: { flujo: 'todos', jp: '' },
+    chat: [],                                      // preguntas ya respondidas
+    chatAmplio: false,                             // copiloto a todo el ancho
+  };
+  const VISTAS = {
+    copiloto:    { titulo: 'Copiloto JP',  roles: ['jp'] },
+    auditor:     { titulo: 'Auditor AI',   roles: ['supervisor'] },
+    continuidad: { titulo: 'Continuidad',  roles: ['jp', 'supervisor'] },
+  };
+  const inicio = () => PERFILES[state.rol].inicio;
+
+  function ruta() {
+    const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    return { vista: partes[0] || '', id: partes[1], tab: partes[2], sub: partes[3] };
+  }
+  const ir = h => { if (location.hash === h) render(); else location.hash = h; };
+
+  function render() {
+    cerrarDrawer(true); cerrarAi();
+    const r = ruta();
+    const main = $('#main');
+    let html, titulo, crumbs = '';
+
+    if (r.vista === 'proyecto' && P[r.id]) {
+      const origen = state.origen && VISTAS[state.origen]?.roles.includes(state.rol) ? state.origen : inicio();
+      titulo = r.id;
+      crumbs = `<a href="#/${origen}">${esc(VISTAS[origen].titulo)}</a>${ic('i-chevron-right')}<span>Cierre Cliente</span>${ic('i-chevron-right')}<span>Detalle proyecto</span>`;
+      html = vistaProyecto(P[r.id], r.tab || 'resumen', r.sub || 'oc');
+    } else if (VISTAS[r.vista] && VISTAS[r.vista].roles.includes(state.rol)) {
+      state.origen = r.vista;
+      titulo = VISTAS[r.vista].titulo;
+      crumbs = `<span>NEXO AI</span>${ic('i-chevron-right')}<span>Cierre Cliente</span>`;
+      html = { auditor: vistaAuditor, copiloto: vistaCopiloto, continuidad: vistaContinuidad }[r.vista]();
+    } else {
+      location.replace(`#/${inicio()}`);
+      return;
+    }
+
+    $('#titulo').textContent = titulo;
+    $('#crumbs').innerHTML = crumbs;
+    document.title = `${titulo} · NEXO AI`;
+    main.innerHTML = html;
+    main.scrollTop = 0;
+    const activa = r.vista === 'proyecto' ? null : r.vista;
+    $$('.sidenav__link[data-ruta]').forEach(a => {
+      if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (r.vista === 'copiloto') restaurarChat();
+  }
+
+  function setRol(rol) {
+    state.rol = rol;
+    store.set('nexoai-rol', rol);
+    $('#rol').value = rol;
+    $('#perfil-nombre').textContent = PERFILES[rol].nombre;
+    $$('.sidenav [data-roles]').forEach(li => { li.hidden = !li.dataset.roles.split(' ').includes(rol); });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Piezas comunes
+     ------------------------------------------------------------------------ */
+  const tagResultado = (k, lg) => {
+    const r = RESULTADOS[k];
+    return `<span class="tag tag--${r.tono}${lg ? ' tag--lg' : ''}">${ic(r.icono)}${esc(r.label)}</span>`;
+  };
+  const tagResp = k => {
+    const r = RESPONSABLES[k] || { label: k, tono: 'neutral' };
+    const icono = k === 'Finalizado' ? ic('i-circle-check') + ' ' : '';
+    return `<span class="resp resp--${r.tono}">${icono}${esc(r.label)}</span>`;
+  };
+  const kpi = (tono, icono, label, valor, hint = '') => `
+    <div class="kpi kpi--${tono}">
+      <span class="kpi__icon">${ic(icono)}</span>
+      <span class="kpi__label">${esc(label)}</span>
+      <span class="kpi__value">${esc(valor)}</span>
+      ${hint ? `<span class="kpi__hint">${esc(hint)}</span>` : ''}
+    </div>`;
+
+  /* Registro de explicaciones de la IA y de textos para copiar */
+  const AI = {}; const COPIAS = {}; let n = 0;
+  function aiLabel(info) {
+    const k = `ai${++n}`;
+    AI[k] = info;
+    return `<button type="button" class="ai-label" data-ai="${k}" aria-expanded="false" aria-haspopup="dialog" title="Cómo se generó">${ic('i-sparkles')}IA</button>`;
+  }
+  function botonCopiar(texto, label, aviso, cls = 'btn btn--secondary btn--sm') {
+    const k = `c${++n}`;
+    COPIAS[k] = { texto, aviso };
+    return `<button type="button" class="${cls}" data-copy="${k}">${ic('i-copy')}${esc(label)}</button>`;
+  }
+  const quien = () => (state.rol === 'jp' ? 'el JP' : 'el supervisor');
+
+  /* ------------------------------------------------------------------------
+     4. Auditor AI (Supervisor)
+     ------------------------------------------------------------------------ */
+  function filasAuditor() {
+    const f = state.auditor;
+    const q = f.q.trim().toUpperCase();
+    return PROYECTOS
+      .filter(p => f.filtro === 'todos' || (f.filtro === 'hallazgos' ? p.resultado !== 'consistente' : p.resultado === 'consistente'))
+      .filter(p => !f.jp || p.jp === f.jp)
+      .filter(p => !q || p.id.includes(q) || p.cliente.toUpperCase().includes(q))
+      .sort((a, b) => RESULTADOS[a.resultado].orden - RESULTADOS[b.resultado].orden || b.diasCC - a.diasCC);
+  }
+
+  function vistaAuditor() {
+    const k = KPI_AUDITOR;
+    const conteo = {
+      todos: PROYECTOS.length,
+      hallazgos: PROYECTOS.filter(p => p.resultado !== 'consistente').length,
+      consistentes: PROYECTOS.filter(p => p.resultado === 'consistente').length,
+    };
+    const seg = (id, label) => `<button type="button" data-filtro="${id}" aria-pressed="${state.auditor.filtro === id}">${label} <span class="seg__n">${conteo[id === 'consistente' ? 'consistentes' : id]}</span></button>`;
+    return `
+      <section class="kpis" aria-label="Indicadores de auditoría">
+        ${kpi('neutral', 'i-shield-check', 'Auditados', k.auditados, `Cierre Cliente · ${ANALISIS.fecha.toLowerCase()} ${ANALISIS.hora}`)}
+        ${kpi('success', 'i-circle-check', 'Consistentes', k.consistentes, `${Math.round(k.consistentes / k.auditados * 100)}% de la cartera`)}
+        ${kpi('error', 'i-circle-x', 'Inconsistencias', k.inconsistencias, 'Responsabilidad o quiebre incorrecto')}
+        ${kpi('warning', 'i-search', 'Revisión manual', k.revision, 'Información insuficiente')}
+      </section>
+
+      <section class="ai-block" aria-label="Análisis de la cartera">
+        <div class="ai-block__head">
+          <h2 class="ai-block__title">Análisis de la cartera</h2>
+          ${aiLabel({ que: 'Lectura de los 165 proyectos auditados en Cierre Cliente.', fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO e histórico.', reglas: 'Reglas de transición de responsabilidad de proveedores, facturación y monitoreo.' })}
+        </div>
+        <p class="ai-block__text">La mayor concentración de inconsistencias está en <strong>pago a proveedores</strong>: actividades que TIGO ya resolvió (actas y OC) sin continuidad del JP. Revisa primero los proyectos marcados como inconsistentes.</p>
+      </section>
+
+      <section class="card" aria-labelledby="t-auditados">
+        <div class="card__head">
+          <h2 class="card__title" id="t-auditados">${ic('i-list-checks')}Proyectos auditados</h2>
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="Filtrar por resultado">
+              ${seg('todos', 'Todos')}${seg('hallazgos', 'Con hallazgos')}${seg('consistente', 'Consistentes')}
+            </div>
+            <div class="select" style="width:180px">
+              <label for="f-jp" class="sr-only">Jefe de proyecto</label>
+              <select id="f-jp" class="input" data-filtro-jp>
+                <option value="">Todos los JP</option>
+                ${JPS.map(j => `<option ${state.auditor.jp === j ? 'selected' : ''}>${esc(j)}</option>`).join('')}
+              </select>${ic('i-chevron-down')}
+            </div>
+            <div class="search" style="width:220px">
+              ${ic('i-search')}<label for="f-q" class="sr-only">Buscar proyecto</label>
+              <input id="f-q" class="input" type="search" placeholder="Buscar CHI o cliente" value="${esc(state.auditor.q)}" data-filtro-q>
+            </div>
+          </div>
+        </div>
+        <div class="card__body" style="padding:var(--space-4) 0 0">
+          <table class="table">
+            <thead><tr>
+              <th scope="col">Proyecto / JP</th><th scope="col">Quiebre reportado</th>
+              <th scope="col">Reportado</th><th scope="col">Detectado</th>
+              <th scope="col">Resultado</th><th scope="col"><span class="sr-only">Abrir</span></th>
+            </tr></thead>
+            <tbody id="tb-auditor">${filasAuditorHtml()}</tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span class="meta" id="pie-auditor">${piesAuditor()}</span>
+          <span class="meta">Último análisis: ${ANALISIS.fecha.toLowerCase()} a las ${ANALISIS.hora}</span>
+        </div>
+      </section>`;
+  }
+  const piesAuditor = () => `Muestra de ${filasAuditor().length} de ${KPI_AUDITOR.auditados} proyectos · ordenados por prioridad de revisión`;
+
+  function filasAuditorHtml() {
+    const filas = filasAuditor();
+    if (!filas.length) return `<tr><td colspan="6"><div class="empty"><span class="empty__icon">${ic('i-search')}</span><strong>Sin resultados</strong><span>Prueba con otro filtro o búsqueda.</span></div></td></tr>`;
+    return filas.map(p => `
+      <tr class="row" tabindex="0" data-preview="${p.id}" aria-label="Ver ${p.id}">
+        <td><div class="cell-2"><span class="cell-id">${p.id}</span><span class="meta">${esc(p.jp)} · ${esc(p.cliente)}</span></div></td>
+        <td>${esc(p.reportado.quiebre)}</td>
+        <td>${tagResp(p.reportado.resp)}</td>
+        <td>${tagResp(p.detectado.resp)}</td>
+        <td><div class="cell-2">${tagResultado(p.resultado)}<span class="meta">${esc(p.motivo)}</span></div></td>
+        <td class="cell-arrow">${ic('i-chevron-right')}</td>
+      </tr>`).join('');
+  }
+  function refrescarAuditor() {
+    $('#tb-auditor').innerHTML = filasAuditorHtml();
+    $('#pie-auditor').textContent = piesAuditor();
+    $$('[data-filtro]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtro === state.auditor.filtro)));
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Vista de proyecto (Resumen AI · Auditoría · Tareas · Documentos ·
+        Notas · PEP / OC · Histórico)
+     ------------------------------------------------------------------------ */
+  const TABS = [
+    { id: 'resumen', label: 'Resumen AI', icono: 'i-sparkles' },
+    { id: 'auditoria', label: 'Auditoría', icono: 'i-shield-check' },
+    { id: 'tareas', label: 'Tareas', icono: 'i-list-checks' },
+    { id: 'documentos', label: 'Documentos', icono: 'i-file-text' },
+    { id: 'notas', label: 'Notas', icono: 'i-note' },
+    { id: 'pep', label: 'PEP / OC', icono: 'i-clipboard-list' },
+    { id: 'historico', label: 'Histórico', icono: 'i-history' },
+  ];
+  const SUBTABS = [
+    { id: 'oc', label: 'OC / PEP' },
+    { id: 'cf', label: 'Conceptos CF' },
+    { id: 'correo', label: 'Correos' },
+  ];
+
+  function contadorTab(p, tab) {
+    if (tab === 'auditoria') {
+      const mal = p.validaciones.filter(v => v.estado === 'inconsistente').length;
+      const pend = p.validaciones.filter(v => v.estado === 'pendiente').length;
+      if (mal) return `<span class="tab__count tab__count--error" aria-label="${mal} inconsistentes">${mal + pend}</span>`;
+      if (pend) return `<span class="tab__count tab__count--warning">${pend}</span>`;
+      return `<span class="tab__count tab__count--ok">${ic('i-check')}</span>`;
+    }
+    if (tab === 'documentos') {
+      const alertas = Object.values(p.docs).filter(d => d.estado === 'alerta').length;
+      return alertas ? `<span class="tab__count tab__count--warning">${alertas}</span>` : `<span class="tab__count tab__count--ok">${ic('i-check')}</span>`;
+    }
+    if (tab === 'tareas') {
+      const n = tareasDe(p).filter(t => t.estado === 'abierta').length;
+      return faltanteDe(p) ? `<span class="tab__count tab__count--warning" aria-label="Falta una tarea">!</span>` : (n ? `<span class="tab__count tab__count--neutral">${n}</span>` : '');
+    }
+    if (tab === 'notas') {
+      const n = notasDe(p).filter(x => x.alerta).length;
+      return n ? `<span class="tab__count tab__count--warning" aria-label="${n} nota desactualizada">${n}</span>` : '';
+    }
+    return '';
+  }
+
+  function vistaProyecto(p, tab, sub) {
+    if (!TABS.some(t => t.id === tab)) tab = 'resumen';
+    const cuerpo = { resumen: panelResumen, auditoria: panelAuditoria, tareas: panelTareas, documentos: panelDocumentos, notas: panelNotas, pep: panelPep, historico: panelHistorico }[tab](p, sub);
+    return `
+      <section class="card">
+        <div class="proj-head">
+          <div class="proj-head__top">
+            <div>
+              <div class="proj-head__id"><h2>${p.id}</h2><span class="tag tag--neutral">Cierre Cliente</span>${tagResultado(p.resultado)}</div>
+              <p class="proj-head__sub">${esc(p.servicio)} · ${esc(p.cliente)} · JP ${esc(p.jp)}</p>
+            </div>
+            <a class="btn btn--secondary btn--sm" href="#/${state.origen && VISTAS[state.origen]?.roles.includes(state.rol) ? state.origen : inicio()}">${ic('i-arrow-left')}Volver</a>
+          </div>
+          <div class="kpis">
+            ${kpi('success', 'i-activity', 'Implementación', `${p.implementacion}%`)}
+            ${kpi('neutral', 'i-clock', 'Días en Cierre Cliente', p.diasCC)}
+            ${kpi('brand', 'i-list-checks', 'Tareas abiertas', p.tareasAbiertas)}
+            ${kpi('neutral', 'i-folder', 'Documentos', p.documentos)}
+          </div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Secciones del proyecto">
+          ${TABS.map(t => `<button type="button" role="tab" class="tab" id="tab-${t.id}" aria-selected="${t.id === tab}" aria-controls="panel" data-go="#/proyecto/${p.id}/${t.id}">${ic(t.icono)}${t.label}${contadorTab(p, t.id)}</button>`).join('')}
+        </div>
+        <div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-${tab}">${cuerpo}</div>
+      </section>`;
+  }
+
+  /* --- Pestaña Resumen AI (pág. 1) --- */
+  function panelResumen(p) {
+    const estadoFlujo = r => r === 'Finalizado' ? `<span class="flow-state c-ok">${ic('i-circle-check')}Finalizado</span>` : tagResp(r);
+    return `
+      <div class="ai-block">
+        <div class="ai-block__head">
+          <h3 class="ai-block__title">Resumen inteligente del proyecto</h3>
+          ${aiLabel({ que: 'Resumen de la situación actual a partir de notas, tareas, documentos y quiebre.', fuentes: 'GIT (tareas, notas y adjuntos), NEXO (quiebre y estado) e histórico.', reglas: p.reglas.join(' · ') })}
+        </div>
+        <p class="ai-block__text">${esc(p.resumen)}</p>
+        <div class="ai-block__foot">
+          <span class="meta">Generado ${ANALISIS.fecha.toLowerCase()} a las ${ANALISIS.hora} · Fuentes: GIT, NEXO, Histórico</span>
+          ${botonCopiar(p.resumen, 'Copiar resumen', 'Resumen copiado al portapapeles')}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:var(--space-5)">
+          <section>
+            <h3 class="section-title" style="margin-bottom:var(--space-3)">Situación por flujo</h3>
+            <div class="answer-table">
+              <table class="table compact">
+                <thead><tr><th scope="col">Flujo</th><th scope="col">Situación actual</th><th scope="col">Responsabilidad</th></tr></thead>
+                <tbody>${p.flujos.map(f => `<tr><td><strong>${esc(f.flujo)}</strong></td><td>${esc(f.situacion)}</td><td>${estadoFlujo(f.resp)}</td></tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </section>
+          <section>
+            <h3 class="section-title" style="margin-bottom:var(--space-3)">Cambios recientes</h3>
+            <ol class="timeline">
+              ${p.cambios.map(c => `<li><span class="timeline__date">${esc(c.fecha)}</span><div class="timeline__body"><span class="timeline__who">${esc(c.autor)}</span> <span class="meta">· ${esc(c.fuente)}</span><div>${esc(c.texto)}</div></div></li>`).join('')}
+            </ol>
+          </section>
+        </div>
+        <section>
+          <h3 class="section-title" style="margin-bottom:var(--space-3)">Fuentes de información</h3>
+          <div class="sources">
+            ${FUENTES.map(f => `<div class="source source--${f.estado}"><span class="source__icon">${ic('i-database')}</span><span class="source__name">${esc(f.nombre)} ${ic(f.estado === 'ok' ? 'i-circle-check' : 'i-alert-triangle')}</span><span class="meta">${esc(f.detalle)}</span></div>`).join('')}
+          </div>
+          <p class="caveat" style="margin-top:var(--space-3)">${ic('i-info')}La integración con VIGIA está sujeta a la disponibilidad de la información.</p>
+        </section>
+      </div>`;
+  }
+
+  /* --- Pestaña Auditoría (pág. 2) --- */
+  const ICONO_VAL = { cumple: 'i-check', pendiente: 'i-clock', inconsistente: 'i-x' };
+  const TEXTO_VAL = { cumple: ['Cumple', 'c-ok'], pendiente: ['Pendiente', 'c-warn'], inconsistente: ['Inconsistente', 'c-err'] };
+
+  function panelAuditoria(p) {
+    const cuenta = e => p.validaciones.filter(v => v.estado === e).length;
+    const aiInfo = { que: 'Diagnóstico de la responsabilidad efectiva comparando el quiebre reportado con las evidencias de GIT.', fuentes: 'GIT (tareas, notas y adjuntos) y quiebre de NEXO.', reglas: p.reglas.join(' · ') };
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)">
+        <h3 class="section-title">Resultado de la auditoría · ${esc(p.flujo === 'Cierre' ? 'Cierre del proyecto' : p.flujo)}</h3>
+        <div style="display:flex;align-items:center;gap:var(--space-2)">${tagResultado(p.resultado, true)}<span class="muted">${esc(p.motivo)}</span></div>
+      </div>
+
+      <div class="vs">
+        <div class="vs__box">
+          <span class="vs__label">${ic('i-user')}Reportado por el JP en NEXO</span>
+          <div>${tagResp(p.reportado.resp)}</div>
+          <span class="vs__quiebre">${esc(p.reportado.quiebre)}</span>
+        </div>
+        <span class="vs__arrow">${ic('i-arrow-right')}</span>
+        <div class="vs__box vs__box--ai">
+          <span class="vs__label">${ic('i-sparkles')}Detectado por NEXO AI ${aiLabel(aiInfo)}</span>
+          <div>${tagResp(p.detectado.resp)}</div>
+          <span class="vs__quiebre">${esc(p.detectado.quiebre)}</span>
+        </div>
+      </div>
+
+      <section>
+        <div class="summary-strip" role="status">
+          <span class="summary-strip__item">${p.validaciones.length} validaciones</span>
+          <span class="summary-strip__item c-ok">${ic('i-circle-check')}${cuenta('cumple')} cumplen</span>
+          ${cuenta('pendiente') ? `<span class="summary-strip__item c-warn">${ic('i-clock')}${cuenta('pendiente')} pendiente${cuenta('pendiente') > 1 ? 's' : ''}</span>` : ''}
+          ${cuenta('inconsistente') ? `<span class="summary-strip__item c-err">${ic('i-circle-x')}${cuenta('inconsistente')} inconsistente${cuenta('inconsistente') > 1 ? 's' : ''}</span>` : ''}
+        </div>
+        <ul class="checks">
+          ${p.validaciones.map(v => `
+            <li>
+              <span class="checks__icon checks__icon--${v.estado}">${ic(ICONO_VAL[v.estado])}</span>
+              <div><div class="checks__title">${esc(v.titulo)}</div><div class="muted">${esc(v.detalle)}</div><span class="checks__ev">${ic('i-file-text')}${esc(v.evidencia)}</span></div>
+              <span class="checks__state ${TEXTO_VAL[v.estado][1]}">${TEXTO_VAL[v.estado][0]}</span>
+            </li>`).join('')}
+        </ul>
+      </section>
+
+      <div class="ai-block">
+        <div class="ai-block__head"><h3 class="ai-block__title">Diagnóstico</h3>${aiLabel(aiInfo)}</div>
+        <p class="ai-block__text">${esc(p.diagnostico)}</p>
+        <p class="caveat">${ic('i-info')}Resultado sujeto a las reglas de transición de responsabilidad aprobadas por el negocio.</p>
+      </div>
+
+      <div class="next">
+        <div class="next__head">${ic('i-target')}Próxima acción</div>
+        <p class="next__text">${esc(p.accion)}</p>
+        ${p.quiebreSugerido ? `
+          <div class="quiebre">
+            <div class="quiebre__row"><span class="field__label">Quiebre sugerido para NEXO</span>${aiLabel({ que: 'Propuesta de texto de quiebre según la última gestión identificada.', fuentes: 'Notas y tareas de GIT.', reglas: p.reglas.join(' · ') })}</div>
+            <p>${esc(p.quiebreSugerido)}</p>
+            <div class="quiebre__row">
+              <span class="caveat">${ic('i-info')}Verifica las evidencias antes de actualizar el quiebre en NEXO.</span>
+              ${botonCopiar(p.quiebreSugerido, 'Copiar quiebre sugerido', 'Quiebre copiado: pégalo en NEXO')}
+            </div>
+          </div>` : ''}
+      </div>
+
+      <details class="evid">
+        <summary>Consultar evidencias de auditoría · ${p.validaciones.length} validaciones ejecutadas ${ic('i-chevron-down')}</summary>
+        <table class="table compact">
+          <thead><tr><th scope="col">Validación</th><th scope="col">Evidencia</th><th scope="col">Fuente</th><th scope="col">Resultado</th></tr></thead>
+          <tbody>${p.validaciones.map(v => `<tr><td>${esc(v.titulo)}</td><td>${esc(v.evidencia)}</td><td>${/Quiebre/.test(v.evidencia) ? 'NEXO' : 'GIT'}</td><td><span class="checks__state ${TEXTO_VAL[v.estado][1]}">${TEXTO_VAL[v.estado][0]}</span></td></tr>`).join('')}</tbody>
+        </table>
+      </details>`;
+  }
+
+  /* --- Pestaña Documentos (págs. 5 a 7) --- */
+  function marcaFila(fila) {
+    const [campo, ref, ana, flag, diff] = fila;
+    if (flag === 'monto') return { cls: 'is-diff', val: 'val-bad', diff, tip: `<span class="tip tip--warn" tabindex="0" role="img" aria-label="Diferencia" data-tip="El documento indica ${ana} y la referencia ${ref}: diferencia de ${diff.replace('−', '')}.">${ic('i-alert-triangle')}</span>` };
+    if (flag === 'pendiente') return { cls: 'is-diff', val: 'val-bad', diff: 'Sin cambio', tip: `<span class="tip tip--warn" tabindex="0" role="img" aria-label="Corrección pendiente" data-tip="Se solicitó corregir ${campo.toLowerCase()} y la nueva versión lo mantiene igual.">${ic('i-alert-triangle')}</span>` };
+    if (flag === 'sinRespuesta') return { cls: 'is-diff', val: 'val-bad', diff: '—', tip: `<span class="tip tip--warn" tabindex="0" role="img" aria-label="Sin respuesta" data-tip="No se encontró en GIT una respuesta que resuelva la solicitud.">${ic('i-alert-triangle')}</span>` };
+    if (flag === 'corregido') return { cls: '', val: 'val-ok', diff: 'Corregido', tip: `<span class="tip tip--ok" role="img" aria-label="Corregido">${ic('i-check')}</span>` };
+    return { cls: '', val: 'val-ok', diff: '—', tip: `<span class="tip tip--ok" role="img" aria-label="Coincide">${ic('i-check')}</span>` };
+  }
+
+  function panelDocumentos(p, sub) {
+    if (!SUBTABS.some(s => s.id === sub)) sub = 'oc';
+    const d = p.docs[sub];
+    const nav = `
+      <div class="subtabs" role="tablist" aria-label="Tipo de documento">
+        ${SUBTABS.map(s => `<button type="button" role="tab" class="subtab" aria-selected="${s.id === sub}" data-go="#/proyecto/${p.id}/documentos/${s.id}"><span class="dot dot--${p.docs[s.id].estado}" aria-hidden="true"></span>${s.label}</button>`).join('')}
+      </div>`;
+    if (d.estado === 'na') {
+      return `${nav}<div class="empty"><span class="empty__icon">${ic('i-file-text')}</span><strong>Sin documentos para analizar</strong><span>${esc(d.motivo)}</span></div>`;
+    }
+    const titulo = { oc: 'Comparación OC / PEP', cf: 'Comparación de conceptos facturables', correo: 'Validación de correo de escalamiento' }[sub];
+    const aiInfo = { que: 'Lectura y comparación campo a campo de los documentos adjuntos en GIT.', fuentes: { oc: 'Datos PEP y orden de compra (PDF) de la pestaña Proveedores.', cf: 'Versiones del concepto facturable adjuntas en GIT.', correo: 'Correos adjuntos en GIT.' }[sub], reglas: { oc: 'PRV-02 · OC vs. PEP', cf: 'FAC-01 · CF corregido', correo: 'Seguimiento de escalamiento' }[sub] };
+    return `
+      ${nav}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)">
+        <h3 class="section-title">${titulo}</h3>${aiLabel(aiInfo)}
+      </div>
+      <div class="compare-head">
+        <div class="compare-head__box"><span class="meta">Fuente de referencia</span><strong>${esc(d.ref)}</strong></div>
+        <span class="vs__arrow">${ic('i-arrow-right')}</span>
+        <div class="compare-head__box"><span class="meta">Información analizada</span><strong>${esc(d.analizado)}</strong></div>
+      </div>
+      <div class="exception ${d.estado === 'ok' ? 'exception--ok' : ''}" role="status">
+        ${ic(d.estado === 'ok' ? 'i-circle-check' : 'i-alert-triangle')}
+        <div><strong>${esc(d.resultado)}.</strong> ${esc(d.analisis)}</div>
+      </div>
+      <div class="answer-table">
+        <table class="table compact doc-table">
+          <thead><tr><th scope="col">Campo</th><th scope="col">${esc(d.ref)}</th><th scope="col">${esc(d.analizado)}</th><th scope="col">Diferencia</th><th scope="col"><span class="sr-only">Estado</span></th></tr></thead>
+          <tbody>${d.filas.map(f => { const m = marcaFila(f); return `<tr class="${m.cls}"><td><strong>${esc(f[0])}</strong></td><td>${esc(f[1])}</td><td class="${m.val}">${esc(f[2])}</td><td class="${m.cls ? 'diff' : 'meta'}">${esc(m.diff)}</td><td style="width:56px">${m.tip}</td></tr>`; }).join('')}</tbody>
+        </table>
+      </div>
+      <div class="next" style="${d.estado === 'ok' ? '' : 'border-color:var(--border-default);background:var(--background-secondary)'}">
+        <div class="next__head" style="${d.estado === 'ok' ? '' : 'color:var(--text-primary)'}">${ic('i-target')}Acción recomendada</div>
+        <p class="next__text">${esc(d.accion)}</p>
+      </div>`;
+  }
+
+
+  /* --- Datos de las pestañas Tareas, Notas, PEP / OC e Histórico (pág. 1) ---
+     CHI-02481 los trae completos en data.js; el resto se arma a partir de los
+     flujos, cambios y validaciones del proyecto. Hoy = 17/12. */
+  const numId = id => parseInt(id.replace(/\D/g, ''), 10);
+  const diasDesde = ddmm => {
+    const [d, m] = ddmm.split('/').map(Number);
+    return m === 12 ? 17 - d : 17 + (30 - d);
+  };
+  const TAREA_FIN = { 'Facturación': 'Facturación del servicio', Proveedores: 'Pago a proveedor', Monitoreo: 'Paso a monitoreo', Cierre: 'Cierre del proyecto' };
+
+  function tareasDe(p) {
+    if (p.tareas) return p.tareas;
+    let k = 0;
+    const nuevoN = () => String(47100 + (numId(p.id) * 7) % 800 + 41 * k++);
+    const ev = p.validaciones.map(v => v.evidencia.match(/Tarea #(\d+) · (\d\d\/\d\d)/)).find(Boolean);
+    const abiertas = [], cerradas = [];
+    p.flujos.forEach(f => {
+      if (f.resp === 'Finalizado') cerradas.push({ n: nuevoN(), titulo: TAREA_FIN[f.flujo] || f.situacion, flujo: f.flujo, resp: 'TIGO', creada: '18/11', estado: 'cerrada', cierre: '29/11' });
+      else if (f.resp === 'TIGO' || f.resp === 'Compartida') {
+        const creada = ev && !abiertas.length ? ev[2] : '04/12';
+        abiertas.push({ n: ev && !abiertas.length ? ev[1] : nuevoN(), titulo: f.situacion, flujo: f.flujo, resp: f.resp, creada, estado: 'abierta', dias: diasDesde(creada) });
+      }
+    });
+    const relleno = ['Seguimiento de Cierre Cliente', 'Validación de documentación final'];
+    while (abiertas.length < p.tareasAbiertas) abiertas.push({ n: nuevoN(), titulo: relleno[abiertas.length % 2], flujo: 'Cierre', resp: 'Inelcom', creada: '09/12', estado: 'abierta', dias: 8 });
+    return [...abiertas.slice(0, Math.max(p.tareasAbiertas, 0)), ...cerradas];
+  }
+
+  function faltanteDe(p) {
+    if (p.tareaFaltante) return p.tareaFaltante;
+    const v = p.validaciones.find(x => x.evidencia === 'Sin tarea');
+    return v ? { titulo: v.titulo, detalle: v.detalle } : null;
+  }
+
+  function notasDe(p) {
+    return p.notas || p.cambios.filter(c => c.fuente === 'GIT').map(c => ({ fecha: c.fecha, autor: c.autor, texto: c.texto }));
+  }
+
+  function quiebresDe(p) {
+    if (p.quiebres) return p.quiebres;
+    const ev = p.validaciones.map(v => v.evidencia.match(/Quiebre NEXO · (\d\d\/\d\d)/)).find(Boolean);
+    return [{ desde: ev ? ev[1] : '01/12', hasta: null, quiebre: p.reportado.quiebre, resp: p.reportado.resp }];
+  }
+
+  function ocDe(p) {
+    const d = p.docs.oc.estado === 'na' ? DOC_OC_OK : p.docs.oc;
+    const campo = c => d.filas.find(f => f[0] === c) || [];
+    const ev = p.validaciones.map(v => v.evidencia.match(/(OC_\d+)\.pdf · (\d\d\/\d\d)/)).find(Boolean);
+    const [archivo, fecha] = d.archivo ? d.archivo.replace('.pdf', '').split(' · ') : ev ? [ev[1], ev[2]] : [`OC_4500${String(numId(p.id) % 1000).padStart(3, '0')}`, '28/11'];
+    return { d, campo, numero: archivo.replace('OC_', ''), fecha };
+  }
+
+  /* --- Pestaña Tareas (pág. 1) --- */
+  function panelTareas(p) {
+    const tareas = tareasDe(p); const falta = faltanteDe(p);
+    const abiertas = tareas.filter(t => t.estado === 'abierta').length;
+    return `
+      ${falta ? `
+        <div class="exception" role="status">
+          ${ic('i-alert-triangle')}
+          <div><strong>Tarea esperada no encontrada: ${esc(falta.titulo)}.</strong> ${esc(falta.detalle)}</div>
+          ${aiLabel({ que: 'Comparación entre las tareas de GIT y la secuencia esperada del flujo.', fuentes: 'Tareas de GIT y quiebre de NEXO.', reglas: p.reglas.join(' · ') })}
+        </div>` : ''}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)">
+        <h3 class="section-title">Tareas del proyecto en GIT</h3>
+        <span class="muted">${abiertas} abierta${abiertas === 1 ? '' : 's'} · ${tareas.length - abiertas} cerrada${tareas.length - abiertas === 1 ? '' : 's'}</span>
+      </div>
+      <div class="answer-table">
+        <table class="table compact">
+          <thead><tr><th scope="col">N° tarea</th><th scope="col">Tarea</th><th scope="col">Flujo</th><th scope="col">Asignada a</th><th scope="col">Creada</th><th scope="col">Estado</th></tr></thead>
+          <tbody>${tareas.map(t => `
+            <tr>
+              <td class="mono">#${esc(t.n)}</td>
+              <td><strong>${esc(t.titulo)}</strong></td>
+              <td>${esc(t.flujo)}</td>
+              <td>${tagResp(t.resp)}</td>
+              <td>${esc(t.creada)}</td>
+              <td>${t.estado === 'abierta'
+                ? `<span class="flow-state ${t.dias >= 7 ? 'c-warn' : ''}">${ic('i-clock')}Abierta · ${t.dias} día${t.dias === 1 ? '' : 's'}</span>`
+                : `<span class="flow-state c-ok">${ic('i-circle-check')}Cerrada ${esc(t.cierre)}</span>`}</td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <p class="caveat">${ic('i-info')}Información leída desde GIT ${ANALISIS.fecha.toLowerCase()} a las ${ANALISIS.hora}. Las tareas se gestionan en GIT.</p>`;
+  }
+
+  /* --- Pestaña Notas (pág. 1) --- */
+  function panelNotas(p) {
+    const notas = notasDe(p);
+    if (!notas.length) return `<div class="empty"><span class="empty__icon">${ic('i-note')}</span><strong>Sin notas registradas</strong><span>No hay notas en GIT para este proyecto.</span></div>`;
+    const alertas = notas.filter(n => n.alerta).length;
+    return `
+      ${alertas ? `
+        <div class="exception" role="status">
+          ${ic('i-alert-triangle')}
+          <div><strong>${alertas} nota no refleja el estado actual.</strong> La última nota del JP contradice los documentos adjuntos en GIT.</div>
+          ${aiLabel({ que: 'Contraste entre el contenido de las notas y los documentos y tareas registrados después.', fuentes: 'Notas, tareas y adjuntos de GIT.', reglas: p.reglas.join(' · ') })}
+        </div>` : ''}
+      <h3 class="section-title">Notas del proyecto</h3>
+      <ol class="timeline">
+        ${notas.map(n => `
+          <li>
+            <span class="timeline__date">${esc(n.fecha)}</span>
+            <div class="timeline__body">
+              <span class="timeline__who">${esc(n.autor)}</span> <span class="meta">· GIT</span>
+              <div>${esc(n.texto)}</div>
+              ${n.alerta ? `<div class="note-flag">${ic('i-alert-triangle')}${esc(n.alerta)}</div>` : ''}
+            </div>
+          </li>`).join('')}
+      </ol>
+      <p class="caveat">${ic('i-info')}NEXO AI no modifica las notas: actualízalas en GIT si corresponde.</p>`;
+  }
+
+  /* --- Pestaña PEP / OC (pág. 1) --- */
+  function panelPep(p) {
+    const { d, campo, numero, fecha } = ocDe(p);
+    const ok = d.estado === 'ok';
+    return `
+      <section>
+        <h3 class="section-title" style="margin-bottom:var(--space-3)">Datos PEP</h3>
+        <div class="facts facts--row">
+          ${[['PEP', campo('PEP')[1]], ['Proveedor', campo('Proveedor')[1]], ['Monto neto', campo('Monto neto')[1]], ['Moneda', campo('Moneda')[1]], ['Cantidad', campo('Cantidad')[1]]]
+            .map(([l, v]) => `<div class="fact"><span class="fact__label">${l}</span><span class="fact__value">${esc(v || '—')}</span></div>`).join('')}
+        </div>
+      </section>
+      <section>
+        <h3 class="section-title" style="margin-bottom:var(--space-3)">Órdenes de compra</h3>
+        <div class="answer-table">
+          <table class="table compact">
+            <thead><tr><th scope="col">N° OC</th><th scope="col">Fecha</th><th scope="col">Proveedor</th><th scope="col">Monto neto</th><th scope="col">Validación NEXO AI</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="mono">${esc(numero)}</td>
+                <td>${esc(fecha)}</td>
+                <td>${esc(campo('Proveedor')[2])}</td>
+                <td class="${ok ? '' : 'val-bad'}">${esc(campo('Monto neto')[2])}</td>
+                <td>${ok ? `<span class="tag tag--success">${ic('i-circle-check')}Consistente con PEP</span>` : `<span class="tag tag--warning">${ic('i-alert-triangle')}${esc(campo('Monto neto')[4] || 'Diferencia')} vs. PEP</span>`}</td>
+                <td style="text-align:right"><button type="button" class="btn btn--secondary btn--sm" data-go="#/proyecto/${p.id}/documentos/oc">Ver comparación</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p class="caveat">${ic('i-info')}Datos PEP desde NEXO y orden de compra adjunta en GIT. La comparación campo a campo está en Documentos.</p>`;
+  }
+
+  /* --- Pestaña Histórico (pág. 1) --- */
+  function panelHistorico(p) {
+    const h = HISTORICO_FLUJO[p.flujo] || HISTORICO_FLUJO.Cierre;
+    const paso = p.kanban && p.kanban.accion;
+    const sobre = p.diasCC - h.diasCC;
+    const quiebres = quiebresDe(p);
+    const texto = paso
+      ? `En ${h.casos} proyectos similares del flujo ${p.flujo === 'Cierre' ? 'de cierre' : p.flujo}, el siguiente paso fue «${paso}» y tomó en promedio ${h.dias} días. Este proyecto lleva ${p.diasCC} días en Cierre Cliente, ${sobre > 0 ? `${sobre} días sobre` : sobre < 0 ? `${-sobre} días bajo` : 'igual a'} el promedio de esos casos.`
+      : `No hay casos similares suficientes para sugerir un siguiente paso. Se recomienda revisión manual del supervisor.`;
+    return `
+      <div class="ai-block">
+        <div class="ai-block__head">
+          <h3 class="ai-block__title">Comparación con casos similares</h3>
+          ${aiLabel({ que: 'Comparación con proyectos del mismo flujo ya validados.', fuentes: 'Histórico de proyectos y casos validados.', reglas: 'Solo se consideran casos cerrados y validados por un supervisor.' })}
+        </div>
+        <p class="ai-block__text">${esc(texto)}</p>
+      </div>
+      <div class="kpis" style="--n:3">
+        ${kpi(sobre > 10 ? 'warning' : 'neutral', 'i-clock', 'Días en Cierre Cliente', p.diasCC, `Promedio casos similares: ${h.diasCC}`)}
+        ${kpi('neutral', 'i-database', 'Casos similares', h.casos, `Flujo ${p.flujo}`)}
+        ${kpi('brand', 'i-timer', 'Duración típica del paso', `${h.dias} días`, paso || 'Sin paso sugerido')}
+      </div>
+      <section>
+        <h3 class="section-title" style="margin-bottom:var(--space-3)">Historial de quiebres en NEXO</h3>
+        <div class="answer-table">
+          <table class="table compact">
+            <thead><tr><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Quiebre</th><th scope="col">Responsabilidad</th><th scope="col">Duración</th></tr></thead>
+            <tbody>${quiebres.map(q => `
+              <tr>
+                <td>${esc(q.desde)}</td>
+                <td>${q.hasta ? esc(q.hasta) : '<span class="tag tag--brand">Vigente</span>'}</td>
+                <td><strong>${esc(q.quiebre)}</strong></td>
+                <td>${tagResp(q.resp)}</td>
+                <td>${q.hasta ? `${diasDesde(q.desde) - diasDesde(q.hasta)} días` : `${diasDesde(q.desde)} días`}</td>
+              </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </section>`;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Copiloto JP (págs. 10 y 11) y asistente de escalamiento (pág. 12)
+     ------------------------------------------------------------------------ */
+  function vistaCopiloto() {
+    const k = KPI_CARTERA_JP, h = HOME_JP;
+    const nombre = PERFILES.jp.nombre;
+    const iniciales = nombre.split(' ').map(x => x[0]).join('').slice(0, 2);
+    const hoy = COPILOTO.find(c => c.id === 'hoy');
+    const facturables = PROYECTOS.filter(p => p.jp === JP_ACTUAL && p.kanban && p.kanban.facturable);
+    const aiResumen = { que: 'Resumen del día a partir del análisis de tu cartera.', fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
+    return `
+      <div class="home ${state.chatAmplio ? 'home--amplio' : ''}">
+        <div class="home__main">
+          <section class="card hello" aria-label="Tu resumen">
+            <div class="hello__top">
+              <span class="hello__avatar" aria-hidden="true">${esc(iniciales)}</span>
+              <div>
+                <h2 class="hello__title">Buenos días, ${esc(nombre.split(' ')[0])}</h2>
+                <p class="muted">${esc(PERFILES.jp.rol)} · Cierre Cliente · ${esc(h.fecha)}</p>
+              </div>
+            </div>
+            <div class="hello__summary">
+              <p>${esc(h.resumen)}</p>
+              ${aiLabel(aiResumen)}
+            </div>
+            <div class="mix">
+              <div class="mix__head"><h3 class="section-title">Tu cartera</h3><span class="muted"><strong class="mix__total">${k.cartera}</strong> proyectos en Cierre Cliente</span></div>
+              <div class="mix__bar" role="img" aria-label="${h.cartera.map(s => `${s.n} ${s.label.toLowerCase()}`).join(', ')}">
+                ${h.cartera.map(s => `<span class="mix__seg mix__seg--${s.tono}" style="flex:${s.n}"></span>`).join('')}
+              </div>
+              <ul class="mix__legend">
+                ${h.cartera.map(s => `<li><span class="mix__dot mix__seg--${s.tono}" aria-hidden="true"></span><strong>${s.n}</strong> ${esc(s.label)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="billing">
+              <span class="billing__icon">${ic('i-file-spreadsheet')}</span>
+              <div class="billing__text">
+                <strong>Posible facturación · ${facturables.length} proyectos</strong>
+                <span class="muted">Al avanzar su gestión se habilita la facturación.</span>
+              </div>
+              <div class="billing__ids">
+                ${facturables.map(p => `<button type="button" class="chip chip--plain" data-go="#/proyecto/${p.id}/resumen" title="${esc(p.kanban.accion)}">${p.id}</button>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-hoy">
+            <div class="card__head">
+              <h2 class="card__title" id="t-hoy">${ic('i-target')}Para hoy</h2>
+              <span class="muted">${hoy.items.length} de ${k.acciones} acciones · <button type="button" class="btn-link" data-go="#/continuidad">Ver todas</button></span>
+            </div>
+            <div class="card__body">
+              <ol class="today">
+                ${hoy.items.map((it, i) => `
+                  <li>
+                    <button type="button" class="today__item" data-go="#/proyecto/${it.id}/auditoria">
+                      <span class="prio__n">${i + 1}</span>
+                      <span class="today__text"><strong>${esc(it.accion)}</strong><span class="muted">${esc(it.motivo)}</span></span>
+                      <span class="tag tag--${it.tono}">${esc(it.etiqueta)}</span>
+                      <span class="today__id">${it.id}${ic('i-chevron-right')}</span>
+                    </button>
+                  </li>`).join('')}
+              </ol>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-nov">
+            <div class="card__head">
+              <h2 class="card__title" id="t-nov">${ic('i-inbox')}Novedades en tu cartera</h2>
+              <span class="muted">${h.novedades.length} novedades · actualizado ${ANALISIS.fecha.toLowerCase()} ${ANALISIS.hora}</span>
+            </div>
+            <div class="card__body">
+              <ul class="feed">
+                ${h.novedades.map(n => `
+                  <li class="feed__item">
+                    <button type="button" class="feed__main" data-go="#/proyecto/${n.id}/resumen">
+                      <span class="feed__icon feed__icon--${n.tono}">${ic(n.icono)}</span>
+                      <span class="feed__text">${esc(n.texto)}<span class="meta">${n.id} · ${esc(n.cuando)}</span></span>
+                    </button>
+                    ${n.escalar ? `<button type="button" class="btn btn--secondary btn--sm" data-escalar="${n.id}">${ic('i-mail')}Generar correo</button>` : ''}
+                  </li>`).join('')}
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <aside class="card copilot" aria-label="NEXO Copilot">
+          <div class="copilot__head">
+            <span class="bot">${ic('i-sparkles')}</span>
+            <div class="copilot__name"><div class="chat__name">NEXO Copilot</div><div class="meta">Consultas sobre tu cartera</div></div>
+            <button type="button" class="icon-btn" data-limpiar-chat title="Nueva consulta" aria-label="Nueva consulta" ${state.chat.length ? '' : 'hidden'}>${ic('i-refresh')}</button>
+            ${botonAmpliar()}
+          </div>
+          <div class="copilot__log" id="chat-log" aria-live="polite">
+            <div class="chat__inner" id="chat-inner">
+              <div class="msg">
+                <span class="bot bot--sm">${ic('i-sparkles')}</span>
+                <div class="msg__body">
+                  <span class="msg__who">NEXO Copilot</span>
+                  <p class="msg__text">¿En qué te ayudo? Elige una consulta.</p>
+                  <div class="prompts" role="group" aria-label="Consultas disponibles">
+                    ${COPILOTO.map(c => `<button type="button" class="prompt" data-ask="${c.id}">${ic(c.icono)}${esc(c.pregunta)}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>`;
+  }
+
+  const botonAmpliar = () => {
+    const txt = state.chatAmplio ? 'Contraer chat' : 'Expandir chat';
+    return `<button type="button" class="icon-btn" data-ampliar-chat title="${txt}" aria-label="${txt}" aria-pressed="${!!state.chatAmplio}">${ic(state.chatAmplio ? 'i-minimize' : 'i-maximize')}</button>`;
+  };
+  function ampliarChat() {
+    state.chatAmplio = !state.chatAmplio;
+    $('.home').classList.toggle('home--amplio', state.chatAmplio);
+    $('[data-ampliar-chat]').outerHTML = botonAmpliar();
+    $('[data-ampliar-chat]').focus();
+  }
+
+  function respuestaHtml(c) {
+    const aiInfo = { que: `Respuesta a "${c.pregunta}" a partir del análisis de tu cartera.`, fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
+    let cuerpo = '';
+    if (c.tipo === 'prioridades') {
+      cuerpo = `<div class="prio">${c.items.map((it, i) => `
+        <button type="button" class="prio__card" data-go="#/proyecto/${it.id}/auditoria">
+          <span class="prio__n">${i + 1}</span>
+          <span class="prio__title">${esc(it.accion)}</span>
+          <span class="prio__id">${it.id}${ic('i-chevron-right')}</span>
+          <span class="muted">${esc(it.motivo)}</span>
+        </button>`).join('')}</div>
+        <p class="meta">${esc(c.pie)} <button type="button" class="btn-link" data-go="#/continuidad">Ver tablero de Continuidad</button></p>`;
+    } else {
+      const esEscalar = c.tipo === 'escalar';
+      cuerpo = `<ul class="alist">${c.items.map(it => `
+        <li class="alist__item">
+          <button type="button" class="alist__main" data-go="#/proyecto/${it.id}/resumen">
+            <span class="alist__id">${it.id}</span>
+            <strong>${esc(it.accion)}</strong>
+            <span class="muted">${esc(it.motivo)}</span>
+            ${esEscalar ? `<span class="tag tag--warning">${ic('i-clock')}Hace ${it.dias} días</span>` : ''}
+          </button>
+          ${esEscalar ? `<button type="button" class="btn btn--primary btn--sm" data-escalar="${it.id}">${ic('i-mail')}Generar correo</button>` : ic('i-chevron-right')}
+        </li>`).join('')}</ul>`;
+    }
+    const otras = COPILOTO.filter(o => o.id !== c.id);
+    return `
+      <div class="msg">
+        <span class="bot bot--sm">${ic('i-sparkles')}</span>
+        <div class="msg__body">
+          <span class="msg__who">NEXO Copilot ${aiLabel(aiInfo)}</span>
+          <p class="msg__text">${esc(c.intro)}</p>
+          ${cuerpo}
+          <div class="followups" aria-label="Otras consultas">
+            ${otras.map(o => `<button type="button" class="chip" data-ask="${o.id}">${ic(o.icono)}${esc(o.pregunta)}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  const burbuja = c => `<div class="msg--user"><div class="bubble">${esc(c.pregunta)}</div></div>`;
+
+  let escribiendo = false;
+  function preguntar(id) {
+    if (escribiendo) return;
+    const c = COPILOTO.find(x => x.id === id);
+    const cont = $('#chat-inner');
+    if (!c || !cont) return;
+    escribiendo = true;
+    cont.insertAdjacentHTML('beforeend', burbuja(c));
+    const t = document.createElement('div');
+    t.className = 'msg';
+    t.innerHTML = `<span class="bot bot--sm">${ic('i-sparkles')}</span><div class="msg__body"><span class="typing" role="status"><span></span><span></span><span></span>Analizando tu cartera…</span></div>`;
+    cont.append(t);
+    desplazarA(t, 'fin');
+    setTimeout(() => {
+      t.outerHTML = respuestaHtml(c);
+      state.chat.push(id);
+      escribiendo = false;
+      const limpiar = $('[data-limpiar-chat]'); if (limpiar) limpiar.hidden = false;
+      const ult = cont.lastElementChild;
+      desplazarA(ult.previousElementSibling || ult, 'inicio');
+    }, 900);
+  }
+  /* Desplaza solo el historial del panel del copiloto */
+  function desplazarA(el, donde) {
+    const log = $('#chat-log');
+    const r = el.getBoundingClientRect(), m = log.getBoundingClientRect();
+    const top = donde === 'fin'
+      ? log.scrollTop + r.bottom - m.bottom + 16
+      : log.scrollTop + r.top - m.top - 12;
+    log.scrollTo({ top, behavior: 'smooth' });
+  }
+  function restaurarChat() {
+    const cont = $('#chat-inner');
+    state.chat.forEach(id => {
+      const c = COPILOTO.find(x => x.id === id);
+      cont.insertAdjacentHTML('beforeend', burbuja(c) + respuestaHtml(c));
+    });
+  }
+
+  function abrirEscalamiento(id) {
+    const m = CORREOS[id]; const p = P[id];
+    const item = COPILOTO.find(c => c.id === 'escalar').items.find(i => i.id === id);
+    const aiInfo = { que: 'Borrador de correo de seguimiento según el estado de la solicitud y el destinatario responsable.', fuentes: 'Notas, correos y tareas de GIT; plazo del flujo.', reglas: 'Seguimiento de escalamiento' };
+    abrirDrawer({
+      eyebrow: 'Asistente de escalamiento',
+      titulo: `${id} · ${m.tema}`,
+      cuerpo: `
+        <div class="facts">
+          <div class="fact"><span class="fact__label">Último seguimiento</span><span class="fact__value">${esc(m.ultimo)}</span></div>
+          <div class="fact"><span class="fact__label">Destinatario sugerido</span><span class="fact__value">${esc(m.destinatario)}</span></div>
+          <div class="fact"><span class="fact__label">Acción</span><span class="fact__value">${esc(item.accion)}</span></div>
+          <div class="fact"><span class="fact__label">Cliente</span><span class="fact__value">${esc(p.cliente)}</span></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><h3 class="section-title">Correo generado por IA</h3>${aiLabel(aiInfo)}</div>
+        <div class="field"><label for="mail-asunto">Asunto</label><input id="mail-asunto" class="input" value="${esc(m.asunto)}"></div>
+        <div class="field"><label for="mail-cuerpo">Mensaje</label><textarea id="mail-cuerpo" class="input" rows="13">${esc(m.cuerpo)}</textarea></div>
+        <p class="caveat">${ic('i-info')}Revisa y ajusta el borrador antes de enviarlo desde tu correo. NEXO AI no envía correos.</p>
+        <div class="quiebre">
+          <div class="quiebre__row"><span class="field__label">Quiebre sugerido para NEXO</span>${aiLabel({ que: 'Texto de quiebre que refleja el seguimiento enviado.', fuentes: 'Notas, correos y tareas de GIT.', reglas: 'Seguimiento de escalamiento' })}</div>
+          <p>${esc(m.quiebre)}</p>
+          <div class="quiebre__row">
+            <span class="caveat">${ic('i-info')}Actualiza el quiebre en NEXO después de enviar el correo.</span>
+            ${botonCopiar(m.quiebre, 'Copiar quiebre', 'Quiebre copiado: pégalo en NEXO')}
+          </div>
+        </div>`,
+      pie: `<a class="btn btn--secondary" href="#/proyecto/${id}/documentos/correo">Ver proyecto</a>
+            <button type="button" class="btn btn--primary" data-copiar-correo>${ic('i-copy')}Copiar correo</button>`,
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Continuidad (pág. 8)
+     ------------------------------------------------------------------------ */
+  const FLUJOS = ['Proveedores', 'Facturación', 'Monitoreo', 'Cierre'];
+
+  function tarjetasContinuidad() {
+    const f = state.cont;
+    return PROYECTOS
+      .filter(p => p.kanban)
+      .filter(p => state.rol === 'supervisor' || p.jp === JP_ACTUAL)
+      .filter(p => !f.jp || p.jp === f.jp)
+      .filter(p => f.flujo === 'todos' || p.flujo === f.flujo);
+  }
+
+  function vistaContinuidad() {
+    const esJP = state.rol === 'jp';
+    return `
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">${ic('i-kanban')}Centro de continuidad operacional</h2>
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="Filtrar por flujo">
+              ${['todos', ...FLUJOS].map(fl => `<button type="button" data-flujo="${fl}" aria-pressed="${state.cont.flujo === fl}">${fl === 'todos' ? 'Todos' : fl}</button>`).join('')}
+            </div>
+            ${esJP ? '' : `<div class="select" style="width:180px"><label for="c-jp" class="sr-only">Jefe de proyecto</label>
+              <select id="c-jp" class="input" data-cont-jp><option value="">Todos los JP</option>${JPS.map(j => `<option ${state.cont.jp === j ? 'selected' : ''}>${esc(j)}</option>`).join('')}</select>${ic('i-chevron-down')}</div>`}
+          </div>
+        </div>
+        <div class="card__body"><div class="board" id="board">${tableroHtml()}</div></div>
+      </section>`;
+  }
+
+  function tableroHtml() {
+    const cards = tarjetasContinuidad();
+    const esSup = state.rol === 'supervisor';
+    return COLUMNAS.map(col => {
+      const items = cards.filter(p => p.kanban.col === col.id);
+      return `
+        <section class="col col--${col.tono}" aria-label="${esc(col.titulo)}">
+          <div class="col__head">
+            <h3 class="col__title"><span class="col__mark" aria-hidden="true"></span>${esc(col.titulo)}<span class="col__count">${items.length}</span></h3>
+          </div>
+          ${items.length ? items.map(p => `
+            <button type="button" class="kcard" data-preview="${p.id}">
+              <span class="kcard__top"><span class="kcard__id">${p.id}</span>${tagResp(col.id === 'cierre' ? 'Cierre' : (col.id === 'espera' ? 'TIGO' : 'Inelcom'))}</span>
+              <span class="kcard__title">${esc(p.kanban.accion)}</span>
+              <span class="muted">${esc(p.kanban.motivo)}</span>
+              <span class="kcard__foot">
+                <span class="kcard__chips"><span class="tag tag--neutral">${esc(p.flujo)}</span>${p.kanban.facturable ? `<span class="tag tag--brand">${ic('i-file-spreadsheet')}Posible facturación</span>` : ''}</span>
+                <span class="meta">${esSup ? esc(p.jp) + ' · ' : ''}${p.diasCC} d en CC</span>
+              </span>
+            </button>`).join('') : '<p class="col__empty">Sin proyectos con este filtro</p>'}
+        </section>`;
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Panel lateral, explicación de la IA, eventos e inicio
+     ------------------------------------------------------------------------ */
+  let foco = null;
+  function abrirDrawer({ eyebrow, titulo, cuerpo, pie }) {
+    foco = document.activeElement;
+    $('#drawer-eyebrow').textContent = eyebrow;
+    $('#drawer-title').textContent = titulo;
+    $('#drawer-body').innerHTML = cuerpo;
+    $('#drawer-foot').innerHTML = pie || '';
+    $('#drawer').hidden = false; $('#drawer-backdrop').hidden = false;
+    $('#drawer-close').focus();
+  }
+  function cerrarDrawer(silencio) {
+    if ($('#drawer').hidden) return;
+    $('#drawer').hidden = true; $('#drawer-backdrop').hidden = true;
+    cerrarAi();
+    $$('.row.is-open').forEach(r => r.classList.remove('is-open'));
+    if (!silencio && foco && document.contains(foco)) foco.focus();
+  }
+
+  /* Vista previa de proyecto (Auditor y Continuidad) */
+  function abrirVistaPrevia(id) {
+    const p = P[id];
+    $$('.row.is-open').forEach(r => r.classList.remove('is-open'));
+    $(`.row[data-preview="${id}"]`)?.classList.add('is-open');
+    abrirDrawer({
+      eyebrow: `Vista previa · JP ${p.jp}`,
+      titulo: `${p.id} · ${p.cliente}`,
+      cuerpo: `
+        <div style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap">${tagResultado(p.resultado, true)}<span class="muted">${esc(p.motivo)}</span></div>
+        <div class="facts">
+          <div class="fact"><span class="fact__label">Flujo</span><span class="fact__value">${esc(p.flujo)}</span></div>
+          <div class="fact"><span class="fact__label">Días en Cierre Cliente</span><span class="fact__value">${p.diasCC}</span></div>
+        </div>
+        <div class="vs vs--compact">
+          <div class="vs__box"><span class="vs__label">${ic('i-user')}Reportado</span><div>${tagResp(p.reportado.resp)}</div><span class="vs__quiebre">${esc(p.reportado.quiebre)}</span></div>
+          <span class="vs__arrow">${ic('i-arrow-right')}</span>
+          <div class="vs__box vs__box--ai"><span class="vs__label">${ic('i-sparkles')}Detectado</span><div>${tagResp(p.detectado.resp)}</div><span class="vs__quiebre">${esc(p.detectado.quiebre)}</span></div>
+        </div>
+        <div class="ai-block">
+          <div class="ai-block__head"><h3 class="ai-block__title">Diagnóstico</h3>${aiLabel({ que: 'Diagnóstico de la responsabilidad efectiva.', fuentes: 'GIT (tareas, notas y adjuntos) y quiebre de NEXO.', reglas: p.reglas.join(' · ') })}</div>
+          <p>${esc(p.diagnostico)}</p>
+        </div>
+        <div class="next"><div class="next__head">${ic('i-target')}Próxima acción</div><p class="next__text">${esc(p.accion)}</p></div>`,
+      pie: `<a class="btn btn--secondary" href="#/proyecto/${p.id}/documentos">${ic('i-file-text')}Documentos</a>
+            <a class="btn btn--primary" href="#/proyecto/${p.id}/auditoria">Ver proyecto completo${ic('i-arrow-right')}</a>`,
+    });
+  }
+
+  /* Explicación de la etiqueta ✦ IA */
+  let aiBoton = null;
+  function abrirAi(btn) {
+    const info = AI[btn.dataset.ai];
+    const pop = $('#ai-pop');
+    if (aiBoton === btn) { cerrarAi(); return; }
+    cerrarAi();
+    pop.innerHTML = `
+      <div class="ai-pop__title">${ic('i-sparkles')}Generado por NEXO AI</div>
+      <dl>
+        <div><dt>Qué es</dt><dd>${esc(info.que)}</dd></div>
+        <div><dt>Fuentes consultadas</dt><dd>${esc(info.fuentes)}</dd></div>
+        ${info.reglas ? `<div><dt>Reglas aplicadas</dt><dd>${esc(info.reglas)}</dd></div>` : ''}
+        <div><dt>Último análisis</dt><dd>${ANALISIS.fecha} a las ${ANALISIS.hora}</dd></div>
+      </dl>
+      <p class="ai-pop__note">NEXO AI sugiere; la decisión es de ${quien()}. Ante una diferencia, prevalecen las evidencias en GIT.</p>`;
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let left = Math.min(r.left, innerWidth - w - 16);
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 16) top = r.top - h - 8;
+    pop.style.left = `${Math.max(16, left)}px`; pop.style.top = `${Math.max(16, top)}px`;
+    btn.setAttribute('aria-expanded', 'true');
+    aiBoton = btn;
+  }
+  function cerrarAi() {
+    $('#ai-pop').hidden = true;
+    if (aiBoton) aiBoton.setAttribute('aria-expanded', 'false');
+    aiBoton = null;
+  }
+
+  /* Sidebar: expandido por defecto en el prototipo para mostrar las pestañas nuevas */
+  function setSidebar(contraido) {
+    document.body.classList.toggle('sb-collapsed', contraido);
+    const b = $('#sidebar-toggle');
+    b.setAttribute('aria-expanded', String(!contraido));
+    b.setAttribute('aria-label', contraido ? 'Expandir menú' : 'Contraer menú');
+    $$('.sidenav__link').forEach(a => { a.title = contraido ? $('.sidenav__label', a).textContent : ''; });
+    store.set('nexoai-sb', contraido ? '1' : '0');
+  }
+
+  /* --- Eventos (delegados) --- */
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const ai = t.closest('[data-ai]');
+    if (ai) { e.stopPropagation(); abrirAi(ai); return; }
+    if (!t.closest('#ai-pop')) cerrarAi();
+
+    const soon = t.closest('[data-soon]');
+    if (soon) { e.preventDefault(); toast('Este módulo de NEXO no forma parte de NEXO AI.', 'i-info'); return; }
+
+    const copy = t.closest('[data-copy]');
+    if (copy) { const c = COPIAS[copy.dataset.copy]; copiar(c.texto, c.aviso); return; }
+    if (t.closest('[data-copiar-correo]')) { copiar(`Asunto: ${$('#mail-asunto').value}\n\n${$('#mail-cuerpo').value}`, 'Correo copiado al portapapeles'); return; }
+
+    const esc_ = t.closest('[data-escalar]');
+    if (esc_) { e.stopPropagation(); abrirEscalamiento(esc_.dataset.escalar); return; }
+    if (t.closest('[data-limpiar-chat]')) { state.chat = []; render(); return; }
+    if (t.closest('[data-ampliar-chat]')) { ampliarChat(); return; }
+    const ask = t.closest('[data-ask]');
+    if (ask) { preguntar(ask.dataset.ask); return; }
+    const prev = t.closest('[data-preview]');
+    if (prev) { abrirVistaPrevia(prev.dataset.preview); return; }
+    const go = t.closest('[data-go]');
+    if (go) { ir(go.dataset.go); return; }
+
+    const filtro = t.closest('[data-filtro]');
+    if (filtro) { state.auditor.filtro = filtro.dataset.filtro; refrescarAuditor(); return; }
+    const flujo = t.closest('[data-flujo]');
+    if (flujo) {
+      state.cont.flujo = flujo.dataset.flujo;
+      $('#board').innerHTML = tableroHtml();
+      $$('[data-flujo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.flujo === state.cont.flujo)));
+      return;
+    }
+    if (t.closest('#drawer-close') || t.id === 'drawer-backdrop') cerrarDrawer();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (!$('#ai-pop').hidden) cerrarAi(); else cerrarDrawer(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.row')) { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.matches('[data-filtro-q]')) { state.auditor.q = e.target.value; refrescarAuditor(); }
+  });
+  document.addEventListener('change', e => {
+    if (e.target.matches('[data-filtro-jp]')) { state.auditor.jp = e.target.value; refrescarAuditor(); }
+    if (e.target.matches('[data-cont-jp]')) { state.cont.jp = e.target.value; $('#board').innerHTML = tableroHtml(); }
+  });
+  $('#main').addEventListener('scroll', cerrarAi);
+  window.addEventListener('resize', cerrarAi);
+
+  $('#rol').addEventListener('change', e => { setRol(e.target.value); state.origen = null; ir(`#/${inicio()}`); });
+  $('#sidebar-toggle').addEventListener('click', () => setSidebar(!document.body.classList.contains('sb-collapsed')));
+  window.addEventListener('hashchange', render);
+
+  /* --- Inicio --- */
+  setSidebar(store.get('nexoai-sb', '0') === '1');
+  setRol(state.rol);
+  render();
+})();
