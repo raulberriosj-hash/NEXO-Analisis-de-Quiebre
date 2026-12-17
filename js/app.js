@@ -50,14 +50,16 @@
     origen: null,                                  // vista desde la que se abrió un proyecto
     auditor: { filtro: 'todos', jp: '', q: '' },
     cont: { flujo: 'todos', jp: '' },
-    chat: [],                                      // preguntas ya respondidas
+    chats: { copiloto: [], equipo: [] },           // preguntas ya respondidas, por pantalla
     borradores: {},                                // correos editados, por proyecto
+    chatOculto: store.get('nexoai-chat-oculto', '0') === '1', // panel del copiloto escondido
     chatAmplio: false,                             // copiloto a todo el ancho
   };
   /* Por ahora las tres pantallas se ven con ambos perfiles. Para volver a
      limitarlas, ajustar `roles` aquí y `data-roles` en el sidebar (index.html). */
   const VISTAS = {
     copiloto:    { titulo: 'Copiloto JP',  roles: ['jp', 'supervisor'] },
+    equipo:      { titulo: 'Copiloto Supervisor', roles: ['jp', 'supervisor'] },
     auditor:     { titulo: 'Auditor AI',   roles: ['jp', 'supervisor'] },
     continuidad: { titulo: 'Continuidad',  roles: ['jp', 'supervisor'] },
   };
@@ -84,7 +86,7 @@
       state.origen = r.vista;
       titulo = VISTAS[r.vista].titulo;
       crumbs = `<span>NEXO AI</span>${ic('i-chevron-right')}<span>Cierre Cliente</span>`;
-      html = { auditor: vistaAuditor, copiloto: vistaCopiloto, continuidad: vistaContinuidad }[r.vista]();
+      html = { auditor: vistaAuditor, copiloto: vistaCopiloto, equipo: vistaEquipo, continuidad: vistaContinuidad }[r.vista]();
     } else {
       location.replace(`#/${inicio()}`);
       return;
@@ -99,7 +101,7 @@
     $$('.sidenav__link[data-ruta]').forEach(a => {
       if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (r.vista === 'copiloto') restaurarChat();
+    if (r.vista === 'copiloto' || r.vista === 'equipo') restaurarChat();
   }
 
   function setRol(rol) {
@@ -287,11 +289,11 @@
       <section class="card">
         <div class="proj-head">
           <div class="proj-head__top">
+            <a class="btn btn--secondary btn--sm proj-head__volver" href="#/${state.origen && VISTAS[state.origen]?.roles.includes(state.rol) ? state.origen : inicio()}">${ic('i-arrow-left')}Volver</a>
             <div>
               <div class="proj-head__id"><h2>${p.id}</h2><span class="tag tag--neutral">Cierre Cliente</span>${tagResultado(p.resultado)}</div>
               <p class="proj-head__sub">${esc(p.servicio)} · ${esc(p.cliente)} · JP ${esc(p.jp)}</p>
             </div>
-            <a class="btn btn--secondary btn--sm" href="#/${state.origen && VISTAS[state.origen]?.roles.includes(state.rol) ? state.origen : inicio()}">${ic('i-arrow-left')}Volver</a>
           </div>
           <div class="kpis">
             ${kpi('success', 'i-activity', 'Implementación', `${p.implementacion}%`)}
@@ -346,7 +348,6 @@
           <div class="sources">
             ${FUENTES.map(f => `<div class="source source--${f.estado}"><span class="source__icon">${ic('i-database')}</span><span class="source__name">${esc(f.nombre)} ${ic(f.estado === 'ok' ? 'i-circle-check' : 'i-alert-triangle')}</span><span class="meta">${esc(f.detalle)}</span></div>`).join('')}
           </div>
-          <p class="caveat" style="margin-top:var(--space-3)">${ic('i-info')}La integración con VIGIA está sujeta a la disponibilidad de la información.</p>
         </section>
       </div>`;
   }
@@ -615,8 +616,7 @@
             </tbody>
           </table>
         </div>
-      </section>
-      <p class="caveat">${ic('i-info')}Datos PEP desde NEXO y orden de compra adjunta en GIT. La comparación campo a campo está en Documentos.</p>`;
+      </section>`;
   }
 
   /* --- Pestaña Histórico (pág. 1) --- */
@@ -670,7 +670,7 @@
     const facturables = PROYECTOS.filter(p => p.jp === JP_ACTUAL && p.kanban && p.kanban.facturable);
     const aiResumen = { que: 'Resumen del día a partir del análisis de tu cartera.', fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
     return `
-      <div class="home ${state.chatAmplio ? 'home--amplio' : ''}">
+      <div class="${claseHome()}">
         <div class="home__main">
           <section class="card hello" aria-label="Tu resumen">
             <div class="hello__top">
@@ -745,12 +745,23 @@
           </section>
         </div>
 
+        ${copilotHtml('Consultas sobre tu cartera')}
+      </div>`;
+  }
+
+  /* Consultas y conversación de la pantalla actual (JP o supervisor) */
+  const deEquipo = () => ruta().vista === 'equipo';
+  const consultas = () => (deEquipo() ? COPILOTO_SUP : COPILOTO);
+  const chat = () => state.chats[deEquipo() ? 'equipo' : 'copiloto'];
+  function copilotHtml(sub) {
+    return `
         <aside class="card copilot" aria-label="NEXO Copilot">
           <div class="copilot__head">
             <span class="bot">${ic('i-sparkles')}</span>
-            <div class="copilot__name"><div class="chat__name">NEXO Copilot</div><div class="meta">Consultas sobre tu cartera</div></div>
-            <button type="button" class="icon-btn" data-limpiar-chat title="Nueva consulta" aria-label="Nueva consulta" ${state.chat.length ? '' : 'hidden'}>${ic('i-refresh')}</button>
+            <div class="copilot__name"><div class="chat__name">NEXO Copilot</div><div class="meta">${esc(sub)}</div></div>
+            <button type="button" class="icon-btn" data-limpiar-chat title="Nueva consulta" aria-label="Nueva consulta" ${chat().length ? '' : 'hidden'}>${ic('i-refresh')}</button>
             ${botonAmpliar()}
+            <button type="button" class="icon-btn" data-ocultar-chat title="Ocultar chat" aria-label="Ocultar chat">${ic('i-panel-close')}</button>
           </div>
           <div class="copilot__log" id="chat-log" aria-live="polite">
             <div class="chat__inner" id="chat-inner">
@@ -760,14 +771,23 @@
                   <span class="msg__who">NEXO Copilot</span>
                   <p class="msg__text">¿En qué te ayudo? Elige una consulta.</p>
                   <div class="prompts" role="group" aria-label="Consultas disponibles">
-                    ${COPILOTO.map(c => `<button type="button" class="prompt" data-ask="${c.id}">${ic(c.icono)}${esc(c.pregunta)}</button>`).join('')}
+                    ${consultas().map(c => `<button type="button" class="prompt" data-ask="${c.id}">${ic(c.icono)}${esc(c.pregunta)}</button>`).join('')}
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </aside>
-      </div>`;
+        <button type="button" class="copilot-abrir" data-mostrar-chat>${ic('i-sparkles')}NEXO Copilot</button>`;
+  }
+  const claseHome = () => `home${state.chatAmplio ? ' home--amplio' : ''}${state.chatOculto ? ' home--sin-chat' : ''}`;
+  function ocultarChat(oculto) {
+    state.chatOculto = oculto;
+    if (oculto) state.chatAmplio = false;
+    store.set('nexoai-chat-oculto', oculto ? '1' : '0');
+    $('.home').className = claseHome();
+    $('[data-ampliar-chat]').outerHTML = botonAmpliar();
+    (oculto ? $('[data-mostrar-chat]') : $('[data-ocultar-chat]')).focus();
   }
 
   const botonAmpliar = () => {
@@ -782,7 +802,7 @@
   }
 
   function respuestaHtml(c) {
-    const aiInfo = { que: `Respuesta a "${c.pregunta}" a partir del análisis de tu cartera.`, fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
+    const aiInfo = { que: `Respuesta a "${c.pregunta}" a partir del análisis de ${deEquipo() ? 'las carteras de tu equipo' : 'tu cartera'}.`, fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
     let cuerpo = '';
     if (c.tipo === 'prioridades') {
       cuerpo = `<div class="prio">${c.items.map((it, i) => `
@@ -793,6 +813,19 @@
           <span class="muted">${esc(it.motivo)}</span>
         </button>`).join('')}</div>
         <p class="meta">${esc(c.pie)} <button type="button" class="btn-link" data-go="#/continuidad">Ver tablero de Continuidad</button></p>`;
+    } else if (c.tipo === 'texto') {
+      cuerpo = `<ul class="puntos">${c.puntos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    } else if (c.tipo === 'equipo') {
+      cuerpo = `<ul class="alist">${c.items.map(it => `
+        <li class="alist__item">
+          <button type="button" class="alist__main" ${it.id && P[it.id] ? `data-go="#/proyecto/${it.id}/resumen"` : `data-jp="${esc(it.jp)}"`}>
+            <span class="alist__id">${esc(it.id || it.jp)}</span>
+            <strong>${esc(it.accion)}</strong>
+            <span class="muted">${esc(it.motivo)}</span>
+            <span class="tag tag--${it.tono}">${esc(it.etiqueta)}</span>
+          </button>
+          ${ic('i-chevron-right')}
+        </li>`).join('')}</ul>`;
     } else {
       const esEscalar = c.tipo === 'escalar';
       cuerpo = `<ul class="alist">${c.items.map(it => `
@@ -806,7 +839,7 @@
           ${esEscalar ? `<button type="button" class="btn btn--primary btn--sm" data-escalar="${it.id}">${ic('i-mail')}Generar correo</button>` : ic('i-chevron-right')}
         </li>`).join('')}</ul>`;
     }
-    const otras = COPILOTO.filter(o => o.id !== c.id);
+    const otras = consultas().filter(o => o.id !== c.id);
     return `
       <div class="msg">
         <span class="bot bot--sm">${ic('i-sparkles')}</span>
@@ -826,19 +859,19 @@
   let escribiendo = false;
   function preguntar(id) {
     if (escribiendo) return;
-    const c = COPILOTO.find(x => x.id === id);
+    const c = consultas().find(x => x.id === id);
     const cont = $('#chat-inner');
     if (!c || !cont) return;
     escribiendo = true;
     cont.insertAdjacentHTML('beforeend', burbuja(c));
     const t = document.createElement('div');
     t.className = 'msg';
-    t.innerHTML = `<span class="bot bot--sm">${ic('i-sparkles')}</span><div class="msg__body"><span class="typing" role="status"><span></span><span></span><span></span>Analizando tu cartera…</span></div>`;
+    t.innerHTML = `<span class="bot bot--sm">${ic('i-sparkles')}</span><div class="msg__body"><span class="typing" role="status"><span></span><span></span><span></span>Analizando ${deEquipo() ? 'tu equipo' : 'tu cartera'}…</span></div>`;
     cont.append(t);
     desplazarA(t, 'fin');
     setTimeout(() => {
       t.outerHTML = respuestaHtml(c);
-      state.chat.push(id);
+      chat().push(id);
       escribiendo = false;
       const limpiar = $('[data-limpiar-chat]'); if (limpiar) limpiar.hidden = false;
       const ult = cont.lastElementChild;
@@ -856,9 +889,208 @@
   }
   function restaurarChat() {
     const cont = $('#chat-inner');
-    state.chat.forEach(id => {
-      const c = COPILOTO.find(x => x.id === id);
+    chat().forEach(id => {
+      const c = consultas().find(x => x.id === id);
       cont.insertAdjacentHTML('beforeend', burbuja(c) + respuestaHtml(c));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Copiloto Supervisor: avance de los JP
+     ------------------------------------------------------------------------ */
+  const EQ = Object.fromEntries(EQUIPO.map(j => [j.nombre, j]));
+  const iniciales = nombre => nombre.split(' ').map(x => x[0]).join('').slice(0, 2);
+  const suma = xs => xs.reduce((a, b) => a + b, 0);
+  const vencido = d => d.dias > SLA_EQUIPO[d.cat].sla;
+  function situacionJP(j) {
+    const vencidos = j.detenidos.filter(vencido).length;
+    const riesgo = j.detenidos.length - vencidos;
+    const pct = Math.round(vencidos / j.cartera * 100);
+    const estado = pct >= UMBRAL_APOYO ? 'apoyo' : (vencidos || riesgo) ? 'riesgo' : 'aldia';
+    const mov = suma(j.mov);
+    return { vencidos, riesgo, pct, estado, mov, tendencia: Math.round((mov - j.movAnt) / j.movAnt * 100) };
+  }
+  const ESTADO_JP = {
+    apoyo: { label: 'Detenido',       tono: 'error',   icono: 'i-alert-triangle', orden: 0 },
+    riesgo: { label: 'En riesgo',     tono: 'warning', icono: 'i-clock',          orden: 1 },
+    aldia: { label: 'Al día',         tono: 'success', icono: 'i-circle-check',   orden: 2 },
+  };
+  const tagEstadoJP = (k, lg) => `<span class="tag tag--${ESTADO_JP[k].tono} tag--estado${lg ? ' tag--lg' : ''}">${ic(ESTADO_JP[k].icono)}${ESTADO_JP[k].label}</span>`;
+  const avatar = (nombre, cls = '') => `<span class="av ${cls}" aria-hidden="true">${esc(iniciales(nombre))}</span>`;
+  const mixBar = j => `<span class="mix__bar mix__bar--sm" role="img" aria-label="${MIX_EQUIPO.map((m, i) => `${j.mix[i]} ${m.label.toLowerCase()}`).join(', ')}">${MIX_EQUIPO.map((m, i) => `<span class="mix__seg mix__seg--${m.tono}" style="flex:${j.mix[i]}"></span>`).join('')}</span>`;
+  const spark = j => {
+    const max = Math.max(...j.mov, 1);
+    return `<span class="spark ${suma(j.mov) ? '' : 'spark--cero'}" aria-hidden="true">${j.mov.map(v => `<span style="height:${Math.max(8, v / max * 100)}%"></span>`).join('')}</span>`;
+  };
+  const tendencia = s => s.tendencia === 0 ? '' : `<span class="trend ${s.tendencia < 0 ? 'c-err' : 'c-ok'}">${ic(s.tendencia < 0 ? 'i-trending-down' : 'i-trending-up')}${Math.abs(s.tendencia)} %</span>`;
+  const equipoOrdenado = () => EQUIPO.map(j => ({ j, s: situacionJP(j) }))
+    .sort((a, b) => ESTADO_JP[a.s.estado].orden - ESTADO_JP[b.s.estado].orden || b.s.pct - a.s.pct || b.s.riesgo - a.s.riesgo);
+
+  function vistaEquipo() {
+    const filas = equipoOrdenado();
+    const total = suma(EQUIPO.map(j => j.cartera));
+    const global = MIX_EQUIPO.map((m, i) => suma(EQUIPO.map(j => j.mix[i])));
+    const vencidos = suma(filas.map(f => f.s.vencidos));
+    const riesgo = suma(filas.map(f => f.s.riesgo));
+    const mov = suma(filas.map(f => f.s.mov)), movAnt = suma(EQUIPO.map(j => j.movAnt));
+    const tend = Math.round((mov - movAnt) / movAnt * 100);
+    const fact = EQUIPO.map(j => ({ j, n: j.detenidos.filter(d => d.fact && vencido(d)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+    const nombre = PERFILES.supervisor.nombre;
+    const apoyo = filas.filter(f => f.s.estado !== 'aldia').length;
+    const aiResumen = { que: 'Resumen del día a partir del avance de las carteras de tu equipo.', fuentes: 'Movimientos en GIT (tareas, notas y adjuntos) y cambios de quiebre en NEXO.', reglas: `Proyecto detenido: supera el SLA de su estado sin movimientos. ${Object.values(SLA_EQUIPO).map(c => `${c.corto} ${c.sla} días`).join(' · ')}.` };
+    return `
+      <div class="${claseHome()}">
+        <div class="home__main">
+          <section class="card hello" aria-label="Resumen del equipo">
+            <div class="hello__top">
+              <span class="hello__avatar" aria-hidden="true">${esc(iniciales(nombre))}</span>
+              <div>
+                <h2 class="hello__title">Buenos días, ${esc(nombre.split(' ')[0])}</h2>
+                <p class="muted">${esc(PERFILES.supervisor.rol)} · Cierre Cliente · ${esc(HOME_SUP.fecha)}</p>
+              </div>
+            </div>
+            <dl class="tstats">
+              <div><dt>En Cierre Cliente</dt><dd>${total}</dd><span class="meta">${EQUIPO.length} JP</span></div>
+              <div><dt>Detenidos</dt><dd class="c-err">${vencidos}</dd><span class="meta">${Math.round(vencidos / total * 100)} % sobre el SLA</span></div>
+              <div><dt>Por vencer</dt><dd class="c-warn">${riesgo}</dd><span class="meta">en las próximas 24 h</span></div>
+              <div><dt>Movimientos (7 días)</dt><dd>${mov}</dd><span class="meta ${tend < 0 ? 'c-err' : 'c-ok'}">${tend < 0 ? '' : '+'}${tend} % vs. sem. anterior</span></div>
+            </dl>
+            <div class="mix">
+              <div class="mix__head"><h3 class="section-title">Cartera del equipo</h3><span class="muted"><strong class="mix__total">${total}</strong> proyectos en Cierre Cliente</span></div>
+              <div class="mix__bar" role="img" aria-label="${MIX_EQUIPO.map((m, i) => `${global[i]} ${m.label.toLowerCase()}`).join(', ')}">
+                ${MIX_EQUIPO.map((m, i) => `<span class="mix__seg mix__seg--${m.tono}" style="flex:${global[i]}"></span>`).join('')}
+              </div>
+              <ul class="mix__legend">
+                ${MIX_EQUIPO.map((m, i) => `<li><span class="mix__dot mix__seg--${m.tono}" aria-hidden="true"></span><strong>${global[i]}</strong> ${esc(m.label)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="billing">
+              <span class="billing__icon">${ic('i-file-spreadsheet')}</span>
+              <div class="billing__text">
+                <strong>Facturación detenida · ${suma(fact.map(x => x.n))} proyectos</strong>
+                <span class="muted">Habilitados para facturar y sin movimiento.</span>
+              </div>
+              <div class="billing__ids">
+                ${fact.map(x => `<button type="button" class="chip chip--plain" data-jp="${esc(x.j.nombre)}">${esc(x.j.nombre)} · ${x.n}</button>`).join('')}
+              </div>
+            </div>
+            <div class="hello__summary">
+              <p>${esc(HOME_SUP.resumen)}</p>
+              ${aiLabel(aiResumen)}
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-eq">
+            <div class="card__head">
+              <h2 class="card__title" id="t-eq">${ic('i-users')}Tu equipo</h2>
+              <span class="muted">${apoyo} de ${EQUIPO.length} requieren atención</span>
+            </div>
+            <div class="card__body">${listaEquipo(filas)}</div>
+          </section>
+
+          <section class="card" aria-labelledby="t-mov">
+            <div class="card__head">
+              <h2 class="card__title" id="t-mov">${ic('i-inbox')}Novedades del equipo</h2>
+              <span class="muted">Actualizado ${ANALISIS.fecha.toLowerCase()} ${ANALISIS.hora}</span>
+            </div>
+            <div class="card__body">
+              <ul class="feed">
+                ${HOME_SUP.novedades.map(n => `
+                  <li class="feed__item">
+                    <button type="button" class="feed__main" data-jp="${esc(n.jp)}">
+                      <span class="feed__icon feed__icon--${n.tono}">${ic(n.icono)}</span>
+                      <span class="feed__text">${esc(n.texto)}<span class="meta">${esc(n.cuando)}</span></span>
+                    </button>
+                  </li>`).join('')}
+              </ul>
+            </div>
+          </section>
+        </div>
+        ${copilotHtml('Consultas sobre tu equipo')}
+      </div>`;
+  }
+
+  function listaEquipo(filas) {
+    return `<ul class="team">${filas.map(({ j, s }) => `
+      <li>
+        <button type="button" class="team__row" data-jp="${esc(j.nombre)}">
+          ${avatar(j.nombre, `av--${s.estado}`)}
+          <span class="team__body">
+            <span class="team__head"><strong class="team__name">${esc(j.nombre)}</strong><span class="meta">${j.cartera} proyectos</span>${mixBar(j)}${tagEstadoJP(s.estado)}</span>
+            <span class="team__alerta team__alerta--${s.estado}">${ic(ESTADO_JP[s.estado].icono)}<strong>${esc(j.alerta)}</strong>${j.extra ? `<span class="team__extra">${esc(j.extra)}</span>` : ''}</span>
+            <span class="team__mov"><span><strong>${s.mov}</strong> movimientos en 7 días</span><span class="meta">· Último: ${esc(j.ultimoMov)}</span></span>
+          </span>
+          ${ic('i-chevron-right', 'team__arrow')}
+        </button>
+      </li>`).join('')}</ul>`;
+  }
+
+  /* Ficha del JP: identidad, alerta, cifras clave, dónde está detenido y por qué */
+  function abrirJP(nombre) {
+    const j = EQ[nombre]; if (!j) return;
+    const s = situacionJP(j);
+    const e = ESTADO_JP[s.estado];
+    const primero = nombre.split(' ')[0];
+    const enContinuidad = PROYECTOS.some(p => p.jp === nombre);
+    const fila = d => {
+      const txt = `<span class="slist__id">${d.id}</span><span class="slist__txt"><strong>${esc(d.accion)}</strong><span class="muted">${esc(d.cliente)}</span></span><span class="dias dias--${vencido(d) ? 'error' : 'warning'}">${d.dias} d</span>`;
+      return `<li>${P[d.id] ? `<button type="button" class="slist__row" data-preview="${d.id}">${txt}${ic('i-chevron-right')}</button>` : `<div class="slist__row">${txt}</div>`}</li>`;
+    };
+    const grupos = Object.keys(SLA_EQUIPO)
+      .map(cat => ({ cat, ds: j.detenidos.filter(d => d.cat === cat).sort((a, b) => b.dias - a.dias) }))
+      .filter(g => g.ds.length).sort((a, b) => b.ds.length - a.ds.length);
+    abrirModal({
+      ruta: `<span>${ic('i-users')}Tu equipo</span><span class="modal__sep" aria-hidden="true">/</span><span>Jefe de proyecto</span>`,
+      abrir: enContinuidad ? `<button type="button" class="btn btn--secondary btn--sm" data-ir-cont="${esc(nombre)}">${ic('i-kanban')}Ver su cartera en Continuidad</button>` : '',
+      cabeza: `
+        <div class="ficha__cab">
+          ${avatar(nombre, 'av--lg')}
+          <div class="ficha__id">
+            <h2 class="modal__title" id="modal-title">${esc(nombre)}</h2>
+            <span class="muted">${j.cartera} proyectos en Cierre Cliente · Último movimiento: ${esc(j.ultimoMov)}</span>
+          </div>
+          ${tagEstadoJP(s.estado, true)}
+        </div>`,
+      cuerpo: `
+        <div class="ficha__alerta ficha__alerta--${s.estado}">
+          <span class="ficha__alerta-ic">${ic(e.icono)}</span>
+          <div>
+            <p class="ficha__alerta-tit">${esc(j.alerta)}${j.extra ? `<span class="team__extra">${esc(j.extra)}</span>` : ''}</p>
+            <p class="ficha__alerta-txt">${esc(j.detalle)}</p>
+          </div>
+        </div>
+
+          <section class="modal__sec">
+            <h3 class="ficha__h">${ic('i-clock')}Dónde está detenido</h3>
+            ${grupos.length ? grupos.map(g => `
+              <div class="fgrupo fgrupo--${g.ds.some(vencido) ? 'error' : 'warning'}">
+                <div class="fgrupo__head"><strong>${esc(SLA_EQUIPO[g.cat].label)}</strong><span class="fgrupo__n">${g.ds.length} ${g.ds.length === 1 ? 'proyecto' : 'proyectos'}</span></div>
+                <ul class="slist">${g.ds.slice(0, 3).map(fila).join('')}</ul>
+                ${g.ds.length > 3 ? `<details class="slist__mas"><summary>Ver ${g.ds.length - 3} más${ic('i-chevron-down')}</summary><ul class="slist">${g.ds.slice(3).map(fila).join('')}</ul></details>` : ''}
+              </div>`).join('') : `
+              <p class="ficha__vacio">${ic('i-circle-check')}Ningún proyecto supera el SLA de su estado.</p>`}
+          </section>
+
+        ${j.mensaje ? `
+        <section class="ficha__msg">
+          <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-message')}Mensaje sugerido para ${esc(primero)}</h3>${aiLabel({ que: 'Borrador de mensaje de apoyo a partir de los proyectos detenidos del JP.', fuentes: 'Movimientos en GIT y quiebres de NEXO.', reglas: 'SLA de proyecto detenido por estado.' })}</div>
+          <div class="field"><label for="msg-jp" class="sr-only">Mensaje</label><textarea id="msg-jp" class="input" rows="7">${esc(j.mensaje)}</textarea></div>
+          <div class="modal__acciones">
+            <button type="button" class="btn btn--primary" data-copiar-msg>${ic('i-copy')}Copiar mensaje</button>
+          </div>
+        </section>` : ''}`,
+      lado: `
+        <div class="modal__card ficha__lado">
+            <section class="modal__sec">
+              <h3 class="ficha__h">${ic('i-briefcase')}Su cartera</h3>
+              ${mixBar(j)}
+              <ul class="mix__legend mix__legend--col">${MIX_EQUIPO.map((m, i) => `<li><span class="mix__dot mix__seg--${m.tono}" aria-hidden="true"></span><strong>${j.mix[i]}</strong> ${esc(m.label)}</li>`).join('')}</ul>
+            </section>
+            <section class="modal__sec">
+              <h3 class="ficha__h">${ic('i-history')}Actividad reciente</h3>
+              <ol class="timeline timeline--corta">${j.actividad.map(a => `<li><span class="timeline__date">${esc(a.fecha)}</span><div class="timeline__body">${esc(a.texto)}</div></li>`).join('')}</ol>
+            </section>
+        </div>`,
     });
   }
 
@@ -912,13 +1144,12 @@
     const f = state.cont;
     return PROYECTOS
       .filter(p => p.kanban)
-      .filter(p => state.rol === 'supervisor' || p.jp === JP_ACTUAL)
-      .filter(p => !f.jp || p.jp === f.jp)
+      .filter(p => f.jp ? p.jp === f.jp : (state.rol === 'supervisor' || p.jp === JP_ACTUAL))
       .filter(p => f.flujo === 'todos' || p.flujo === f.flujo);
   }
 
   function vistaContinuidad() {
-    const esJP = state.rol === 'jp';
+    const esJP = state.rol === 'jp' && !state.cont.jp; // con un JP elegido desde el Copiloto Supervisor se muestra el filtro
     return `
       <section class="card">
         <div class="card__head">
@@ -965,12 +1196,13 @@
   /* Modal de dos columnas: a la izquierda lo que hay que hacer y por qué;
      a la derecha el estado y los datos de consulta. */
   let foco = null;
-  function abrirModal({ ruta, abrir, titulo, cuerpo, lado }) {
+  function abrirModal({ ruta, abrir, titulo, cabeza, cuerpo, lado }) {
     cerrarAi();
     if ($('#modal-backdrop').hidden) foco = document.activeElement;
     $('#modal-ruta').innerHTML = ruta;
     $('#modal-abrir').innerHTML = abrir;
-    $('#modal-title').textContent = titulo;
+    $('#modal-cab').innerHTML = cabeza || `<h2 class="modal__title" id="modal-title">${esc(titulo)}</h2>`;
+    $('#modal').classList.toggle('modal--una', !lado);
     $('#modal-main').innerHTML = cuerpo;
     $('#modal-side').innerHTML = lado;
     $('#modal-backdrop').hidden = false;
@@ -1137,10 +1369,17 @@
 
     const esc_ = t.closest('[data-escalar]');
     if (esc_) { e.stopPropagation(); abrirEscalamiento(esc_.dataset.escalar); return; }
-    if (t.closest('[data-limpiar-chat]')) { state.chat = []; render(); return; }
+    if (t.closest('[data-limpiar-chat]')) { chat().length = 0; render(); return; }
     if (t.closest('[data-ampliar-chat]')) { ampliarChat(); return; }
+    if (t.closest('[data-ocultar-chat]')) { ocultarChat(true); return; }
+    if (t.closest('[data-mostrar-chat]')) { ocultarChat(false); return; }
     const ask = t.closest('[data-ask]');
     if (ask) { preguntar(ask.dataset.ask); return; }
+    const jp = t.closest('[data-jp]');
+    if (jp) { abrirJP(jp.dataset.jp); return; }
+    const irCont = t.closest('[data-ir-cont]');
+    if (irCont) { state.cont = { flujo: 'todos', jp: irCont.dataset.irCont }; ir('#/continuidad'); return; }
+    if (t.closest('[data-copiar-msg]')) { copiar($('#msg-jp').value, 'Mensaje copiado al portapapeles'); return; }
     const prev = t.closest('[data-preview]');
     if (prev) { abrirVistaPrevia(prev.dataset.preview); return; }
     const go = t.closest('[data-go]');

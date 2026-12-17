@@ -27,6 +27,7 @@ El rol se elige en el perfil del sidebar (Jefe de proyecto / Supervisor) y cambi
 | Módulo | Ruta | Perfil | Págs. del PDF |
 |---|---|---|---|
 | Copiloto JP (inicio del JP: resumen del día, cartera, para hoy, novedades en tu cartera y copiloto a la derecha, expandible) + asistente de escalamiento | `#/copiloto` | JP | 10, 11, 12 |
+| Copiloto Supervisor (inicio del supervisor: avance de los JP, proyectos detenidos según SLA de ejemplo, mensaje sugerido por JP y copiloto a la derecha) | `#/equipo` | Supervisor | Nuevo requerimiento |
 | Auditor AI | `#/auditor` | Supervisor | 13 |
 | Continuidad (tablero) | `#/continuidad` | Ambos | 8 |
 | Vista de proyecto: Resumen AI · Auditoría · Tareas · Documentos · Notas · PEP / OC · Histórico | `#/proyecto/CHI-02481/resumen` | Ambos | 1, 2, 5–7 |

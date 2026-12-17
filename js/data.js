@@ -11,7 +11,7 @@ const ANALISIS = { fecha: 'Hoy', hora: '09:40' };
 /* Perfiles simulados (selector de rol en el sidebar) */
 const PERFILES = {
   jp:         { nombre: 'Camila Rojas', rol: 'Jefe de proyecto', inicio: 'copiloto' },
-  supervisor: { nombre: 'Rodrigo Vera', rol: 'Supervisor',       inicio: 'auditor' },
+  supervisor: { nombre: 'Rodrigo Vera', rol: 'Supervisor',       inicio: 'equipo' },
 };
 const JP_ACTUAL = 'Camila Rojas';
 const JPS = ['Camila Rojas', 'Diego Muñoz', 'Valentina Soto', 'Matías Fuentes'];
@@ -159,7 +159,7 @@ const PROYECTOS = [
         accion: 'Mantener el seguimiento y reiterar la solicitud según el plazo establecido.',
       },
     },
-    kanban: { col: 'habilitado', accion: 'Gestionar firmas', motivo: 'Acta generada por TIGO', facturable: true },
+    kanban: { accion: 'Gestionar firmas', motivo: 'Acta generada por TIGO', facturable: true },
   },
 
   /* ---- Consistente: TIGO tiene la HEM y el JP hace seguimiento ---- */
@@ -206,7 +206,7 @@ const PROYECTOS = [
         accion: 'Sin acciones pendientes en este documento.',
       },
     },
-    kanban: { col: 'espera', accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
+    kanban: { accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
   },
 
   /* ---- Revisión manual: falta información para decidir ---- */
@@ -276,7 +276,7 @@ const PROYECTOS = [
       oc: Object.assign({}, DOC_OC_OK, { analisis: 'La nueva OC (13/12) coincide con los Datos PEP en todos los campos. La diferencia de monto de la versión anterior fue corregida.', accion: 'Solicitar a TIGO la generación del acta.' }),
       cf: DOC_CF_NA, correo: DOC_CORREO_NA,
     },
-    kanban: { col: 'habilitado', accion: 'Solicitar acta', motivo: 'Nueva OC validada', facturable: true },
+    kanban: { accion: 'Solicitar acta', motivo: 'Nueva OC validada', facturable: true },
   },
 
   /* ---- Gestión incompleta: responsable correcto, pero con plazo vencido ---- */
@@ -307,7 +307,7 @@ const PROYECTOS = [
       { fecha: '09 dic', autor: 'JP', texto: 'Quiebre actualizado a "Enviar a monitoreo".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'habilitado', accion: 'Enviar a monitoreo', motivo: 'Plazo vencido hace 2 días' },
+    kanban: { accion: 'Enviar a monitoreo', motivo: 'Plazo vencido hace 2 días' },
   },
 
   /* ---- Consistente: CF corregido a medias, sigue en TIGO/AM ---- */
@@ -354,7 +354,7 @@ const PROYECTOS = [
       },
       correo: DOC_CORREO_NA,
     },
-    kanban: { col: 'espera', accion: 'Modificar CF', motivo: 'Corrección parcial del AM' },
+    kanban: { accion: 'Modificar CF', motivo: 'Corrección parcial del AM' },
   },
 
   /* ---- Oportunidad de cierre: sin bloqueos, el JP no lo ha cerrado ---- */
@@ -387,7 +387,7 @@ const PROYECTOS = [
       { fecha: '01 dic', autor: 'JP', texto: 'Quiebre actualizado a "Cierre cliente".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
+    kanban: { accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
   },
 
   /* ---- Inconsistente al revés: el JP se asigna algo que ya tiene TIGO ---- */
@@ -419,7 +419,7 @@ const PROYECTOS = [
       { fecha: '02 dic', autor: 'JP', texto: 'Quiebre actualizado a "Adjuntar evidencia".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'espera', accion: 'Validar acta firmada', motivo: 'Tarea abierta en TIGO' },
+    kanban: { accion: 'Validar acta firmada', motivo: 'Tarea abierta en TIGO' },
   },
 
   /* ============ Cartera de Camila Rojas (JP del copiloto) ============ */
@@ -478,7 +478,7 @@ const PROYECTOS = [
         accion: 'Reiterar la solicitud a TIGO.',
       },
     },
-    kanban: { col: 'espera', accion: 'OC pendiente', motivo: 'Corrección solicitada' },
+    kanban: { accion: 'OC pendiente', motivo: 'Corrección solicitada' },
   },
   {
     id: 'CHI-00216', jp: 'Camila Rojas', cliente: 'Farmacias Central',
@@ -507,7 +507,7 @@ const PROYECTOS = [
       { fecha: '26 nov', autor: 'TIGO', texto: 'Tarea HEM creada.', fuente: 'GIT' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'espera', accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
+    kanban: { accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
   },
   {
     id: 'CHI-00324', jp: 'Camila Rojas', cliente: 'Supermercados Lago',
@@ -533,7 +533,7 @@ const PROYECTOS = [
     reglas: ['MON-01 · Plazo de monitoreo'],
     cambios: [{ fecha: '12 dic', autor: 'JP', texto: 'Acta de recepción adjunta.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'habilitado', accion: 'Enviar a monitoreo', motivo: 'Acta disponible · vence hoy' },
+    kanban: { accion: 'Enviar a monitoreo', motivo: 'Acta disponible · vence hoy' },
   },
   {
     id: 'CHI-00412', jp: 'Camila Rojas', cliente: 'Colegio San Andrés',
@@ -576,7 +576,7 @@ const PROYECTOS = [
       },
       correo: DOC_CORREO_NA,
     },
-    kanban: { col: 'habilitado', accion: 'Revisar CF', motivo: 'Nueva versión del CF', facturable: true },
+    kanban: { accion: 'Revisar CF', motivo: 'Nueva versión del CF', facturable: true },
   },
   {
     id: 'CHI-00511', jp: 'Camila Rojas', cliente: 'Inmobiliaria Costanera',
@@ -616,7 +616,7 @@ const PROYECTOS = [
         accion: 'Mantener el seguimiento y reiterar la solicitud.',
       },
     },
-    kanban: { col: 'espera', accion: 'Modificar CF', motivo: 'Pendiente AM · 7 días' },
+    kanban: { accion: 'Modificar CF', motivo: 'Pendiente AM · 7 días' },
   },
   {
     id: 'CHI-00652', jp: 'Camila Rojas', cliente: 'Logística Puerto Sur',
@@ -641,7 +641,7 @@ const PROYECTOS = [
     reglas: ['PRV-02 · OC vs. PEP'],
     cambios: [{ fecha: '16 dic', autor: 'TIGO', texto: 'OC corregida cargada.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'habilitado', accion: 'Solicitar acta', motivo: 'OC corregida y validada', facturable: true },
+    kanban: { accion: 'Solicitar acta', motivo: 'OC corregida y validada', facturable: true },
   },
   {
     id: 'CHI-00231', jp: 'Camila Rojas', cliente: 'Clínica Santa Elena',
@@ -666,7 +666,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '15 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
+    kanban: { accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
   },
   {
     id: 'CHI-00234', jp: 'Camila Rojas', cliente: 'Banco Regional',
@@ -691,7 +691,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '13 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Adjuntar evidencia', motivo: 'Flujos finalizados' },
+    kanban: { accion: 'Adjuntar evidencia', motivo: 'Flujos finalizados' },
   },
   {
     id: 'CHI-00236', jp: 'Camila Rojas', cliente: 'Municipalidad de Lirquén',
@@ -716,7 +716,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '14 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Paso a producción', motivo: 'Correo pendiente' },
+    kanban: { accion: 'Paso a producción', motivo: 'Correo pendiente' },
   },
   {
     id: 'CHI-00245', jp: 'Camila Rojas', cliente: 'Viña Los Maitenes',
@@ -741,7 +741,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '16 dic', autor: 'JP', texto: 'Correo de paso a producción enviado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Cerrar en NEXO', motivo: 'Documentación completa' },
+    kanban: { accion: 'Cerrar en NEXO', motivo: 'Documentación completa' },
   },
 ];
 
@@ -848,4 +848,198 @@ const COLUMNAS = [
   { id: 'espera',     titulo: 'En espera externa', tono: 'tigo' },
   { id: 'habilitado', titulo: 'Habilitado para avanzar', tono: 'inelcom' },
   { id: 'cierre',     titulo: 'Oportunidades de cierre', tono: 'cierre' },
+];
+
+/* --------------------------------------------------------------------------
+   Copiloto Supervisor: avance de los JP del equipo
+   Un proyecto está detenido cuando supera el SLA de su estado sin
+   movimientos (tareas, notas, documentos o cambios de quiebre en GIT/NEXO).
+   SLA provisorios, inventados para el prototipo.
+   -------------------------------------------------------------------------- */
+const SLA_EQUIPO = {
+  inconsistente: { label: 'Quiebre inconsistente',       corto: 'Inconsistente',    sla: 2 },
+  habilitado:    { label: 'Habilitado para avanzar',     corto: 'Habilitado',       sla: 3 },
+  cierre:        { label: 'Oportunidad de cierre',       corto: 'Oportunidad de cierre', sla: 5 },
+  tigo:          { label: 'Espera TIGO sin seguimiento', corto: 'TIGO sin seguimiento', sla: 7 },
+};
+const UMBRAL_APOYO = 15; // % de la cartera detenida desde el que un JP queda "Detenido"
+
+const HOME_SUP = {
+  fecha: '17 de diciembre',
+  resumen: 'Dos de tus seis JP están detenidos: Juan concentra 14 de los 25 proyectos detenidos y no registra movimientos desde el 09/12. Valentina tiene 5 seguimientos a TIGO que vencen mañana.',
+  novedades: [
+    { jp: 'Juan Herrera',   icono: 'i-alert-circle', tono: 'error',   texto: 'Juan Herrera no registra movimientos desde el 09/12.', cuando: 'Hace 8 días' },
+    { jp: 'Matías Fuentes', icono: 'i-trending-down', tono: 'warning', texto: 'Matías Fuentes bajó de 31 a 16 movimientos semanales.', cuando: 'Esta semana' },
+    { jp: 'Valentina Soto', icono: 'i-clock', tono: 'warning', texto: 'Vencen mañana 5 seguimientos a TIGO de Valentina Soto.', cuando: 'Mañana' },
+    { jp: 'Camila Rojas',   icono: 'i-refresh', tono: 'brand', texto: 'Camila Rojas actualizó 6 quiebres con la sugerencia de NEXO AI.', cuando: 'Hoy 08:50' },
+    { jp: 'Diego Muñoz',    icono: 'i-circle-check', tono: 'success', texto: 'Diego Muñoz cerró 2 proyectos en NEXO.', cuando: 'Ayer' },
+    { jp: 'Fernanda Lagos', icono: 'i-send', tono: 'success', texto: 'Fernanda Lagos escaló 3 solicitudes a TIGO dentro del plazo.', cuando: 'Ayer' },
+  ],
+};
+
+/* Cartera por estado (suma 165, el total de la PPT), movimientos diarios de
+   los últimos 7 días y proyectos sin movimiento cerca o sobre el SLA. */
+const EQUIPO = [
+  {
+    nombre: 'Juan Herrera', alerta: '12 oportunidades de cierre · 8 días sin movimiento', extra: '+2 por facturar', cartera: 22, mix: [4, 3, 12, 3],
+    mov: [0, 0, 0, 0, 0, 0, 0], movAnt: 9, cierresMes: 1, promCC: 74, ultimoMov: '09/12',
+    frase: 'Tiene 12 proyectos en oportunidad de cierre hace 8 días y 0 movimientos.',
+    detalle: 'Sin actividad en GIT ni NEXO desde el 09/12. Además, 2 proyectos habilitados para facturar esperan su gestión.',
+    detenidos: [
+      { id: 'CHI-01802', cliente: 'Constructora Andes', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01805', cliente: 'Clínica Alemana Sur', accion: 'Adjuntar evidencia final', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01811', cliente: 'Pesquera Austral', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01814', cliente: 'Hotel Cordillera', accion: 'Paso a producción', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01817', cliente: 'Colegio Los Aromos', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01820', cliente: 'Transportes Ruta 5', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01823', cliente: 'Viña Santa Rita Sur', accion: 'Adjuntar evidencia final', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01826', cliente: 'Municipalidad de Tomé', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01829', cliente: 'Banco del Pacífico', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01832', cliente: 'Farmacias del Valle', accion: 'Paso a producción', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01835', cliente: 'Agrícola Los Olmos', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01838', cliente: 'Retail Norte SpA', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01841', cliente: 'Logística Biobío', accion: 'Revisar CF', cat: 'habilitado', dias: 8, fact: true },
+      { id: 'CHI-01844', cliente: 'Minera Las Vertientes', accion: 'Solicitar acta', cat: 'habilitado', dias: 8, fact: true },
+    ],
+    mensaje: 'Hola Juan, ¿cómo vas?\n\nRevisando la cartera vi que tienes 12 proyectos en oportunidad de cierre que no registran movimientos desde el 09/12, y 2 proyectos habilitados para facturar (CHI-01841 y CHI-01844).\n\n¿Hay algo que te esté frenando? Si te parece, revisemos juntos hoy cuáles podemos cerrar esta semana.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '09 dic', texto: 'Actualizó el quiebre de CHI-01808 a "Gestionar término".' },
+      { fecha: '05 dic', texto: 'Cerró CHI-01790 en NEXO.' },
+      { fecha: '04 dic', texto: 'Adjuntó el acta firmada de CHI-01796.' },
+    ],
+  },
+  {
+    nombre: 'Matías Fuentes', alerta: '7 habilitados · hasta 6 días sin movimiento', extra: '+2 quiebres inconsistentes', cartera: 34, mix: [12, 11, 5, 6],
+    mov: [5, 4, 3, 2, 1, 1, 0], movAnt: 31, cierresMes: 2, promCC: 58, ultimoMov: 'Ayer',
+    frase: 'Tiene 7 proyectos habilitados para avanzar sin movimiento hace hasta 6 días.',
+    detalle: 'Además, 2 quiebres inconsistentes sin corregir. Su actividad bajó de 31 a 16 movimientos semanales.',
+    detenidos: [
+      { id: 'CHI-02485', cliente: 'Transportes del Norte', accion: 'Enviar a monitoreo', cat: 'habilitado', dias: 6 },
+      { id: 'CHI-01902', cliente: 'Supermercados Austral', accion: 'Revisar CF', cat: 'habilitado', dias: 6, fact: true },
+      { id: 'CHI-01906', cliente: 'Clínica Las Condes Sur', accion: 'Solicitar acta', cat: 'habilitado', dias: 5, fact: true },
+      { id: 'CHI-01909', cliente: 'Inmobiliaria Bosque', accion: 'Gestionar firmas', cat: 'habilitado', dias: 5, fact: true },
+      { id: 'CHI-01913', cliente: 'Puerto Coronel', accion: 'Enviar a monitoreo', cat: 'habilitado', dias: 5 },
+      { id: 'CHI-01917', cliente: 'Universidad Austral', accion: 'Revisar CF', cat: 'habilitado', dias: 4, fact: true },
+      { id: 'CHI-01920', cliente: 'Celulosa del Sur', accion: 'Solicitar acta', cat: 'habilitado', dias: 4 },
+      { id: 'CHI-02488', cliente: 'Laboratorio Andino', accion: 'Actualizar quiebre', cat: 'inconsistente', dias: 4 },
+      { id: 'CHI-01924', cliente: 'Constructora Itata', accion: 'Actualizar quiebre', cat: 'inconsistente', dias: 4 },
+    ],
+    mensaje: 'Hola Matías, ¿cómo vas?\n\nVi que 7 proyectos habilitados para avanzar llevan varios días sin movimiento (4 de ellos se pueden facturar) y que hay 2 quiebres por corregir: CHI-02488 y CHI-01924.\n\n¿Tienes alguna carga extra esta semana? Avísame si necesitas que redistribuyamos algo.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '16 dic', texto: 'Agregó una nota de seguimiento en CHI-01930.' },
+      { fecha: '15 dic', texto: 'Solicitó la corrección de OC de CHI-01911.' },
+      { fecha: '12 dic', texto: 'Cerró CHI-01884 en NEXO.' },
+    ],
+  },
+  {
+    nombre: 'Camila Rojas', alerta: '2 proyectos · hasta 9 días sin movimiento', extra: '3 vencen pronto', cartera: 42, mix: [18, 12, 4, 8],
+    mov: [6, 5, 7, 4, 6, 5, 8], movAnt: 38, cierresMes: 3, promCC: 49, ultimoMov: 'Hoy 08:50',
+    frase: 'Tiene 2 proyectos detenidos y 3 por vencer, en una cartera que avanza.',
+    detalle: 'CHI-02481 lleva 5 días sin gestionar las firmas del acta y la HEM de CHI-00216 lleva 9 días sin escalar.',
+    detenidos: [
+      { id: 'CHI-00216', cliente: 'Farmacias Central', accion: 'Escalar seguimiento HEM', cat: 'tigo', dias: 9 },
+      { id: 'CHI-02481', cliente: 'Retail Austral SpA', accion: 'Gestionar firmas', cat: 'habilitado', dias: 5, fact: true },
+      { id: 'CHI-00511', cliente: 'Inmobiliaria Costanera', accion: 'Reiterar solicitud al AM', cat: 'tigo', dias: 7 },
+      { id: 'CHI-00211', cliente: 'Minera Cerro Alto', accion: 'Solicitar respuesta de OC', cat: 'tigo', dias: 6 },
+      { id: 'CHI-00324', cliente: 'Supermercados Lago', accion: 'Enviar a monitoreo', cat: 'habilitado', dias: 3 },
+    ],
+    mensaje: 'Hola Camila, ¿cómo vas?\n\nTu cartera viene avanzando bien. Solo me quedan dos pendientes: las firmas del acta de CHI-02481 (5 días) y el escalamiento de la HEM de CHI-00216 (9 días). Hoy vence además el envío a monitoreo de CHI-00324.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '17 dic', texto: 'Actualizó 6 quiebres con la sugerencia de NEXO AI.' },
+      { fecha: '16 dic', texto: 'Solicitó el acta de CHI-00652.' },
+      { fecha: '15 dic', texto: 'Cerró CHI-00198 en NEXO.' },
+    ],
+  },
+  {
+    nombre: 'Valentina Soto', alerta: '5 seguimientos a TIGO vencen mañana', extra: null, cartera: 27, mix: [14, 5, 3, 5],
+    mov: [3, 2, 4, 2, 3, 1, 2], movAnt: 19, cierresMes: 2, promCC: 55, ultimoMov: 'Hoy 09:10',
+    frase: 'Tiene 5 solicitudes a TIGO sin seguimiento hace 6 días.',
+    detalle: 'Vencen mañana (SLA de 7 días). El resto de su cartera está dentro de plazo.',
+    detenidos: [
+      { id: 'CHI-02051', cliente: 'Hospital Regional Sur', accion: 'Reiterar corrección de CF', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02055', cliente: 'Forestal Arauco Norte', accion: 'Seguimiento HEM', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02058', cliente: 'Cementos del Pacífico', accion: 'Solicitar OC corregida', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02062', cliente: 'Clínica Valparaíso', accion: 'Seguimiento de acta', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02066', cliente: 'Aguas del Valle', accion: 'Seguimiento HEM', cat: 'tigo', dias: 6 },
+    ],
+    mensaje: 'Hola Valentina, ¿cómo vas?\n\nTe aviso que mañana vencen 5 seguimientos a TIGO (CHI-02051, 02055, 02058, 02062 y 02066). Si alguno no tiene respuesta, NEXO AI te puede preparar el correo de escalamiento.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '17 dic', texto: 'Creó la tarea de monitoreo de CHI-02070.' },
+      { fecha: '16 dic', texto: 'Adjuntó evidencia final de CHI-02487.' },
+      { fecha: '13 dic', texto: 'Cerró CHI-02040 en NEXO.' },
+    ],
+  },
+  {
+    nombre: 'Diego Muñoz', alerta: 'Sin proyectos detenidos', extra: null, cartera: 24, mix: [9, 4, 2, 9],
+    mov: [4, 3, 5, 3, 4, 2, 3], movAnt: 22, cierresMes: 5, promCC: 41, ultimoMov: 'Hoy 09:25',
+    frase: 'Cartera al día: 24 movimientos esta semana y 5 cierres en el mes.',
+    detalle: 'Todos sus proyectos están dentro del SLA de su estado.',
+    detenidos: [], mensaje: null,
+    actividad: [
+      { fecha: '17 dic', texto: 'Revisó el CF2 de CHI-02486.' },
+      { fecha: '16 dic', texto: 'Cerró CHI-02110 y CHI-02114 en NEXO.' },
+      { fecha: '15 dic', texto: 'Solicitó el acta de CHI-02482.' },
+    ],
+  },
+  {
+    nombre: 'Fernanda Lagos', alerta: 'Sin proyectos detenidos', extra: '11 esperan a TIGO con seguimiento', cartera: 16, mix: [11, 1, 1, 3],
+    mov: [2, 2, 3, 1, 2, 2, 3], movAnt: 14, cierresMes: 1, promCC: 63, ultimoMov: 'Ayer',
+    frase: '11 proyectos esperan a TIGO, todos con seguimiento dentro del plazo.',
+    detalle: 'La espera no depende de su gestión: escaló 3 solicitudes esta semana.',
+    detenidos: [], mensaje: null,
+    actividad: [
+      { fecha: '16 dic', texto: 'Escaló 3 solicitudes a TIGO por HEM y OC.' },
+      { fecha: '12 dic', texto: 'Cerró CHI-02205 en NEXO.' },
+      { fecha: '10 dic', texto: 'Registró el seguimiento de CHI-02211.' },
+    ],
+  },
+];
+const MIX_EQUIPO = [
+  { label: 'Esperan a TIGO', tono: 'tigo' },
+  { label: 'Habilitados', tono: 'inelcom' },
+  { label: 'Oportunidad de cierre', tono: 'cierre' },
+  { label: 'Al día', tono: 'neutral' },
+];
+
+/* Consultas predefinidas del copiloto del supervisor */
+const COPILOTO_SUP = [
+  {
+    id: 'apoyo', pregunta: '¿Qué JP necesita apoyo hoy?', icono: 'i-users', tipo: 'equipo',
+    intro: 'Dos JP están detenidos y dos tienen plazos por vencer. Te sugiero conversar primero con Juan: lleva 8 días sin movimientos.',
+    items: [
+      { jp: 'Juan Herrera', accion: '14 proyectos detenidos', motivo: '12 en oportunidad de cierre sin movimiento hace 8 días.', etiqueta: 'Detenido', tono: 'error' },
+      { jp: 'Matías Fuentes', accion: '9 proyectos detenidos', motivo: '7 habilitados para avanzar y 2 quiebres inconsistentes.', etiqueta: 'Detenido', tono: 'error' },
+      { jp: 'Valentina Soto', accion: '5 seguimientos por vencer', motivo: 'Solicitudes a TIGO que vencen mañana.', etiqueta: 'En riesgo', tono: 'warning' },
+      { jp: 'Camila Rojas', accion: '2 proyectos detenidos', motivo: 'Firmas de CHI-02481 y HEM de CHI-00216.', etiqueta: 'En riesgo', tono: 'warning' },
+    ],
+  },
+  {
+    id: 'antiguos', pregunta: '¿Qué proyectos llevan más tiempo sin movimiento?', icono: 'i-clock', tipo: 'equipo',
+    intro: 'Estos proyectos son los que más superan el SLA de su estado.',
+    items: [
+      { id: 'CHI-00216', jp: 'Camila Rojas', accion: 'Escalar seguimiento HEM', motivo: 'Camila Rojas · Espera TIGO sin seguimiento (SLA 7 días)', etiqueta: '9 días', tono: 'error' },
+      { id: 'CHI-01841', jp: 'Juan Herrera', accion: 'Revisar CF', motivo: 'Juan Herrera · Habilitado para avanzar (SLA 3 días)', etiqueta: '8 días', tono: 'error' },
+      { id: 'CHI-01802', jp: 'Juan Herrera', accion: 'Gestionar término', motivo: 'Juan Herrera · y otros 11 en oportunidad de cierre (SLA 5 días)', etiqueta: '8 días', tono: 'error' },
+      { id: 'CHI-02485', jp: 'Matías Fuentes', accion: 'Enviar a monitoreo', motivo: 'Matías Fuentes · Habilitado para avanzar (SLA 3 días)', etiqueta: '6 días', tono: 'error' },
+    ],
+  },
+  {
+    id: 'facturacion', pregunta: '¿Cuánta facturación está detenida?', icono: 'i-file-spreadsheet', tipo: 'equipo',
+    intro: '7 proyectos habilitados para facturar no registran movimiento. Destrabarlos depende de gestión interna, no de TIGO.',
+    items: [
+      { jp: 'Matías Fuentes', accion: '4 proyectos', motivo: 'Revisar CF, solicitar actas y gestionar firmas.', etiqueta: 'Hasta 6 días', tono: 'error' },
+      { jp: 'Juan Herrera', accion: '2 proyectos', motivo: 'CHI-01841 (revisar CF) y CHI-01844 (solicitar acta).', etiqueta: '8 días', tono: 'error' },
+      { jp: 'Camila Rojas', accion: '1 proyecto', motivo: 'CHI-02481: gestionar firmas del acta.', etiqueta: '5 días', tono: 'error' },
+    ],
+  },
+  {
+    id: 'semana', pregunta: 'Resumen semanal del equipo', icono: 'i-bar-chart', tipo: 'texto',
+    intro: 'Así avanzó tu equipo en los últimos 7 días:',
+    puntos: [
+      '113 movimientos en total, 15 % menos que la semana anterior. La baja se explica por Juan (0) y Matías (16, antes 31).',
+      '25 proyectos detenidos sobre el SLA: 14 de Juan, 9 de Matías y 2 de Camila.',
+      'Diego y Fernanda mantienen su cartera al día; Fernanda tiene la mayor espera de TIGO, pero con seguimiento.',
+      '14 cierres en el mes. Destrabar las oportunidades de cierre de Juan sumaría hasta 12 más.',
+    ],
+  },
 ];

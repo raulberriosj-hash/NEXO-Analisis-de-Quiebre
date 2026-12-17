@@ -705,7 +705,7 @@ textarea.input { height: auto; min-height: 64px; padding: var(--space-2) var(--s
    9. Vista de proyecto
    -------------------------------------------------------------------------- */
 .proj-head { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); }
-.proj-head__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.proj-head__top { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .proj-head__id { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .proj-head__id h2 { font-size: var(--font-size-2xl); line-height: 1.33; font-weight: var(--font-weight-bold); }
 .proj-head__sub { margin-top: var(--space-1); color: var(--text-secondary); }
@@ -842,6 +842,16 @@ details.evid .table { border: 1px solid var(--border-strong); border-top: 0; bor
 @media (min-width: 1440px) { .home { grid-template-columns: minmax(0, 1fr) clamp(480px, 38vw, 680px); } }
 /* Chat expandido: ocupa todo el ancho y el contenido queda centrado */
 .home--amplio { grid-template-columns: minmax(0, 1fr); }
+.home--sin-chat { grid-template-columns: minmax(0, 1fr); }
+.home--sin-chat .copilot { display: none; }
+.copilot-abrir { display: none; }
+.home--sin-chat .copilot-abrir {
+  position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: 30; display: inline-flex; align-items: center; gap: var(--space-2);
+  height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); cursor: pointer;
+  background: var(--ai); color: var(--neutral-0); font-weight: var(--font-weight-bold); box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .35);
+}
+.home--sin-chat .copilot-abrir:hover { filter: brightness(1.1); }
+.copilot-abrir .ic { width: 18px; height: 18px; }
 .home--amplio .home__main { display: none; }
 .home--amplio .copilot__log .chat__inner { max-width: 880px; margin: 0 auto; }
 .home--amplio .copilot .prompts { grid-template-columns: repeat(2, 1fr); }
@@ -1018,6 +1028,138 @@ details.evid .table { border: 1px solid var(--border-strong); border-top: 0; bor
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* --------------------------------------------------------------------------
+   Copiloto Supervisor
+   -------------------------------------------------------------------------- */
+.tstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.tstats > div { display: flex; flex-direction: column; gap: var(--space-half); padding: var(--space-3) var(--space-4); }
+.tstats > div + div { border-left: 1px solid var(--border-default); }
+.tstats dt { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
+.tstats dd { margin: 0; font-size: var(--font-size-2xl); line-height: 1.2; font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.toolbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.seg button .ic { width: 14px; height: 14px; }
+
+.av {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill);
+  background: var(--background-tertiary); color: var(--text-secondary); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold);
+  box-shadow: inset 0 0 0 2px var(--av-ring, transparent);
+}
+.av--sm { width: 32px; height: 32px; font-size: var(--font-size-xs); }
+.av--apoyo { --av-ring: var(--border-error, var(--text-error)); }
+.av--riesgo { --av-ring: var(--border-warning, var(--text-warning)); }
+.av--aldia { --av-ring: var(--border-success, var(--text-success)); }
+
+.team { display: flex; flex-direction: column; }
+.team > li + li { border-top: 1px solid var(--border-default); }
+.team__row {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 16px; gap: var(--space-4); align-items: start; width: 100%;
+  padding: var(--space-4) var(--space-3); margin: 0 calc(-1 * var(--space-3)); width: calc(100% + 2 * var(--space-3));
+  border: 0; border-radius: var(--radius-md); background: none; text-align: left; cursor: pointer; color: inherit; font: inherit;
+}
+.team__row:hover { background: var(--background-secondary); }
+.team__body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.team__head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.team__head .tag { margin-left: auto; }
+.team__body > .team__mov { margin-top: var(--space-1); }
+.team__name { font-size: var(--font-size-base); }
+.team__alerta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-size: var(--font-size-base); }
+.team__alerta > .ic { width: 16px; height: 16px; flex: none; }
+.team__alerta--apoyo > .ic, .team__alerta--apoyo > strong { color: var(--text-error); }
+.team__alerta--riesgo > .ic, .team__alerta--riesgo > strong { color: var(--text-warning); }
+.team__alerta--aldia > .ic { color: var(--text-success); }
+.team__alerta--aldia > strong { font-weight: var(--font-weight-semibold); }
+.team__extra { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--background-tertiary); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); line-height: 22px; }
+.team__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.team__mov { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--text-secondary); white-space: nowrap; }
+.team__mov strong { color: var(--text-primary); }
+.team__arrow { align-self: center; width: 16px; height: 16px; color: var(--icon-secondary); }
+.mix__bar--sm { display: inline-flex; width: 120px; height: 8px; gap: 2px; }
+.mix__legend--col { flex-direction: column; gap: var(--space-2); }
+
+.spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; }
+.spark span { width: 4px; border-radius: 1px; background: var(--neutral-400); }
+.spark span:last-child { background: var(--interactive-primary); }
+.spark--cero span, .spark--cero span:last-child { background: var(--text-error); opacity: .55; }
+.trend { display: inline-flex; align-items: center; gap: 2px; font-weight: var(--font-weight-semibold); }
+.trend .ic { width: 14px; height: 14px; }
+
+
+.slist { display: flex; flex-direction: column; }
+.slist + .slist { margin-top: var(--space-3); }
+.slist__head { display: flex; align-items: baseline; gap: var(--space-1); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-default); }
+.slist__head .meta { margin-left: auto; }
+.slist__row {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) auto 16px; gap: var(--space-3); align-items: center; width: 100%;
+  padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--border-default); background: none; text-align: left; color: inherit; font: inherit;
+}
+div.slist__row { grid-template-columns: 84px minmax(0, 1fr) auto; }
+button.slist__row { cursor: pointer; }
+button.slist__row:hover strong { color: var(--text-brand); }
+.slist__row .ic { width: 16px; height: 16px; color: var(--icon-secondary); }
+.slist__id { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.slist__txt { display: flex; flex-direction: column; min-width: 0; }
+.slist__mas > summary { display: inline-flex; align-items: center; gap: var(--space-1); padding-top: var(--space-2); list-style: none; cursor: pointer; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-brand); }
+.slist__mas > summary::-webkit-details-marker { display: none; }
+.slist__mas > summary .ic { width: 14px; height: 14px; transition: transform .2s; }
+.slist__mas[open] > summary { display: none; }
+.empty--ok { padding: var(--space-6); border-radius: var(--radius-md); background: var(--background-success); color: var(--text-success); }
+.empty--ok .ic { width: 24px; height: 24px; }
+.empty--ok span { color: var(--text-secondary); }
+.puntos { display: flex; flex-direction: column; gap: var(--space-2); padding-left: var(--space-5); list-style: disc; }
+.puntos li { line-height: 1.5; }
+
+
+/* Modal de una columna (ficha del JP) */
+.modal--una .modal__body { grid-template-columns: minmax(0, 1fr); }
+.modal--una .modal__side { display: none; }
+.modal--una .modal__main { padding-right: var(--space-8); }
+.modal--una { max-width: 980px; }
+
+.ficha__cab { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+.ficha__cab .modal__title { margin-bottom: 0; }
+.ficha__id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-half); }
+.av--lg { width: 56px; height: 56px; font-size: var(--font-size-lg); box-shadow: inset 0 0 0 3px var(--av-ring, transparent); }
+
+.ficha__alerta { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); border-left: 4px solid; }
+.ficha__alerta--apoyo { background: var(--background-error); border-color: var(--border-error); --t: var(--text-error); }
+.ficha__alerta--riesgo { background: var(--background-warning); border-color: var(--border-warning); --t: var(--text-warning); }
+.ficha__alerta--aldia { background: var(--background-success); border-color: var(--border-success); --t: var(--text-success); }
+.ficha__alerta-ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--background-primary); color: var(--t); }
+.ficha__alerta-ic .ic { width: 20px; height: 20px; }
+.ficha__alerta-tit { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-size: var(--font-size-lg); line-height: 1.35; font-weight: var(--font-weight-bold); color: var(--t); }
+.ficha__alerta-tit .team__extra { background: var(--background-primary); }
+.ficha__alerta-txt { margin-top: var(--space-1); color: var(--text-secondary); line-height: 1.5; }
+
+
+.ficha__lado { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-5); }
+.ficha__lado .mix__bar--sm { width: 100%; height: 10px; }
+.ficha__h { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+.ficha__h .ic { width: 16px; height: 16px; color: var(--icon-secondary); }
+.timeline--corta li { grid-template-columns: 44px 1fr; }
+.timeline--corta li::before { left: 51px; }
+
+.fgrupo { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.fgrupo + .fgrupo { margin-top: var(--space-1); }
+.fgrupo__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.fgrupo__head strong { font-size: var(--font-size-base); }
+.fgrupo__n { padding: 0 var(--space-2); border-radius: var(--radius-pill); line-height: 22px; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
+.fgrupo--error .fgrupo__n { background: var(--background-error); color: var(--text-error); }
+.fgrupo--warning .fgrupo__n { background: var(--background-warning); color: var(--text-warning); }
+.fgrupo .slist__row:last-child, .fgrupo li:last-child .slist__row { border-bottom: 0; }
+
+
+.dias { padding: 0 var(--space-2); border-radius: var(--radius-sm); line-height: 22px; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.dias--error { background: var(--background-error); color: var(--text-error); }
+.dias--warning { background: var(--background-warning); color: var(--text-warning); }
+
+.ficha__msg { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--border-default); }
+
+@media (max-width: 900px) {
+  .ficha__cab { flex-wrap: wrap; }
+}
+.ficha__vacio { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--text-secondary); }
+.ficha__vacio .ic { width: 16px; height: 16px; color: var(--text-success); }
+
 </style>
 </head>
 <body class="body-small">
@@ -1072,6 +1214,7 @@ details.evid .table { border: 1px solid var(--border-strong); border-top: 0; bor
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
     <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
     <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></symbol>
+    <symbol id="i-panel-close" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></symbol>
     <symbol id="i-minimize" viewBox="0 0 24 24"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
@@ -1151,6 +1294,7 @@ details.evid .table { border: 1px solid var(--border-strong); border-top: 0; bor
           <span class="sidenav__heading"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="sidenav__label">NEXO AI</span></span>
           <ul>
             <li data-roles="jp supervisor"><a href="#/copiloto" class="sidenav__link" data-ruta="copiloto"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg><span class="sidenav__label">Copiloto JP</span></a></li>
+            <li data-roles="jp supervisor"><a href="#/equipo" class="sidenav__link" data-ruta="equipo"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="sidenav__label">Copiloto Supervisor</span></a></li>
             <li data-roles="jp supervisor"><a href="#/auditor" class="sidenav__link" data-ruta="auditor"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="sidenav__label">Auditor AI</span></a></li>
             <li data-roles="jp supervisor"><a href="#/continuidad" class="sidenav__link" data-ruta="continuidad"><svg class="ic" aria-hidden="true"><use href="#i-kanban"/></svg><span class="sidenav__label">Continuidad</span></a></li>
           </ul>
@@ -1189,7 +1333,7 @@ details.evid .table { border: 1px solid var(--border-strong); border-top: 0; bor
       </div>
       <div class="modal__body" id="modal-body">
         <div class="modal__main">
-          <h2 class="modal__title" id="modal-title"></h2>
+          <div id="modal-cab"></div>
           <div class="modal__content" id="modal-main"></div>
         </div>
         <aside class="modal__side" id="modal-side" aria-label="Detalles"></aside>
@@ -1216,7 +1360,7 @@ const ANALISIS = { fecha: 'Hoy', hora: '09:40' };
 /* Perfiles simulados (selector de rol en el sidebar) */
 const PERFILES = {
   jp:         { nombre: 'Camila Rojas', rol: 'Jefe de proyecto', inicio: 'copiloto' },
-  supervisor: { nombre: 'Rodrigo Vera', rol: 'Supervisor',       inicio: 'auditor' },
+  supervisor: { nombre: 'Rodrigo Vera', rol: 'Supervisor',       inicio: 'equipo' },
 };
 const JP_ACTUAL = 'Camila Rojas';
 const JPS = ['Camila Rojas', 'Diego Muñoz', 'Valentina Soto', 'Matías Fuentes'];
@@ -1364,7 +1508,7 @@ const PROYECTOS = [
         accion: 'Mantener el seguimiento y reiterar la solicitud según el plazo establecido.',
       },
     },
-    kanban: { col: 'habilitado', accion: 'Gestionar firmas', motivo: 'Acta generada por TIGO', facturable: true },
+    kanban: { accion: 'Gestionar firmas', motivo: 'Acta generada por TIGO', facturable: true },
   },
 
   /* ---- Consistente: TIGO tiene la HEM y el JP hace seguimiento ---- */
@@ -1411,7 +1555,7 @@ const PROYECTOS = [
         accion: 'Sin acciones pendientes en este documento.',
       },
     },
-    kanban: { col: 'espera', accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
+    kanban: { accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
   },
 
   /* ---- Revisión manual: falta información para decidir ---- */
@@ -1481,7 +1625,7 @@ const PROYECTOS = [
       oc: Object.assign({}, DOC_OC_OK, { analisis: 'La nueva OC (13/12) coincide con los Datos PEP en todos los campos. La diferencia de monto de la versión anterior fue corregida.', accion: 'Solicitar a TIGO la generación del acta.' }),
       cf: DOC_CF_NA, correo: DOC_CORREO_NA,
     },
-    kanban: { col: 'habilitado', accion: 'Solicitar acta', motivo: 'Nueva OC validada', facturable: true },
+    kanban: { accion: 'Solicitar acta', motivo: 'Nueva OC validada', facturable: true },
   },
 
   /* ---- Gestión incompleta: responsable correcto, pero con plazo vencido ---- */
@@ -1512,7 +1656,7 @@ const PROYECTOS = [
       { fecha: '09 dic', autor: 'JP', texto: 'Quiebre actualizado a "Enviar a monitoreo".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'habilitado', accion: 'Enviar a monitoreo', motivo: 'Plazo vencido hace 2 días' },
+    kanban: { accion: 'Enviar a monitoreo', motivo: 'Plazo vencido hace 2 días' },
   },
 
   /* ---- Consistente: CF corregido a medias, sigue en TIGO/AM ---- */
@@ -1559,7 +1703,7 @@ const PROYECTOS = [
       },
       correo: DOC_CORREO_NA,
     },
-    kanban: { col: 'espera', accion: 'Modificar CF', motivo: 'Corrección parcial del AM' },
+    kanban: { accion: 'Modificar CF', motivo: 'Corrección parcial del AM' },
   },
 
   /* ---- Oportunidad de cierre: sin bloqueos, el JP no lo ha cerrado ---- */
@@ -1592,7 +1736,7 @@ const PROYECTOS = [
       { fecha: '01 dic', autor: 'JP', texto: 'Quiebre actualizado a "Cierre cliente".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
+    kanban: { accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
   },
 
   /* ---- Inconsistente al revés: el JP se asigna algo que ya tiene TIGO ---- */
@@ -1624,7 +1768,7 @@ const PROYECTOS = [
       { fecha: '02 dic', autor: 'JP', texto: 'Quiebre actualizado a "Adjuntar evidencia".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'espera', accion: 'Validar acta firmada', motivo: 'Tarea abierta en TIGO' },
+    kanban: { accion: 'Validar acta firmada', motivo: 'Tarea abierta en TIGO' },
   },
 
   /* ============ Cartera de Camila Rojas (JP del copiloto) ============ */
@@ -1683,7 +1827,7 @@ const PROYECTOS = [
         accion: 'Reiterar la solicitud a TIGO.',
       },
     },
-    kanban: { col: 'espera', accion: 'OC pendiente', motivo: 'Corrección solicitada' },
+    kanban: { accion: 'OC pendiente', motivo: 'Corrección solicitada' },
   },
   {
     id: 'CHI-00216', jp: 'Camila Rojas', cliente: 'Farmacias Central',
@@ -1712,7 +1856,7 @@ const PROYECTOS = [
       { fecha: '26 nov', autor: 'TIGO', texto: 'Tarea HEM creada.', fuente: 'GIT' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'espera', accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
+    kanban: { accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
   },
   {
     id: 'CHI-00324', jp: 'Camila Rojas', cliente: 'Supermercados Lago',
@@ -1738,7 +1882,7 @@ const PROYECTOS = [
     reglas: ['MON-01 · Plazo de monitoreo'],
     cambios: [{ fecha: '12 dic', autor: 'JP', texto: 'Acta de recepción adjunta.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'habilitado', accion: 'Enviar a monitoreo', motivo: 'Acta disponible · vence hoy' },
+    kanban: { accion: 'Enviar a monitoreo', motivo: 'Acta disponible · vence hoy' },
   },
   {
     id: 'CHI-00412', jp: 'Camila Rojas', cliente: 'Colegio San Andrés',
@@ -1781,7 +1925,7 @@ const PROYECTOS = [
       },
       correo: DOC_CORREO_NA,
     },
-    kanban: { col: 'habilitado', accion: 'Revisar CF', motivo: 'Nueva versión del CF', facturable: true },
+    kanban: { accion: 'Revisar CF', motivo: 'Nueva versión del CF', facturable: true },
   },
   {
     id: 'CHI-00511', jp: 'Camila Rojas', cliente: 'Inmobiliaria Costanera',
@@ -1821,7 +1965,7 @@ const PROYECTOS = [
         accion: 'Mantener el seguimiento y reiterar la solicitud.',
       },
     },
-    kanban: { col: 'espera', accion: 'Modificar CF', motivo: 'Pendiente AM · 7 días' },
+    kanban: { accion: 'Modificar CF', motivo: 'Pendiente AM · 7 días' },
   },
   {
     id: 'CHI-00652', jp: 'Camila Rojas', cliente: 'Logística Puerto Sur',
@@ -1846,7 +1990,7 @@ const PROYECTOS = [
     reglas: ['PRV-02 · OC vs. PEP'],
     cambios: [{ fecha: '16 dic', autor: 'TIGO', texto: 'OC corregida cargada.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'habilitado', accion: 'Solicitar acta', motivo: 'OC corregida y validada', facturable: true },
+    kanban: { accion: 'Solicitar acta', motivo: 'OC corregida y validada', facturable: true },
   },
   {
     id: 'CHI-00231', jp: 'Camila Rojas', cliente: 'Clínica Santa Elena',
@@ -1871,7 +2015,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '15 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
+    kanban: { accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
   },
   {
     id: 'CHI-00234', jp: 'Camila Rojas', cliente: 'Banco Regional',
@@ -1896,7 +2040,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '13 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Adjuntar evidencia', motivo: 'Flujos finalizados' },
+    kanban: { accion: 'Adjuntar evidencia', motivo: 'Flujos finalizados' },
   },
   {
     id: 'CHI-00236', jp: 'Camila Rojas', cliente: 'Municipalidad de Lirquén',
@@ -1921,7 +2065,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '14 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Paso a producción', motivo: 'Correo pendiente' },
+    kanban: { accion: 'Paso a producción', motivo: 'Correo pendiente' },
   },
   {
     id: 'CHI-00245', jp: 'Camila Rojas', cliente: 'Viña Los Maitenes',
@@ -1946,7 +2090,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '16 dic', autor: 'JP', texto: 'Correo de paso a producción enviado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { col: 'cierre', accion: 'Cerrar en NEXO', motivo: 'Documentación completa' },
+    kanban: { accion: 'Cerrar en NEXO', motivo: 'Documentación completa' },
   },
 ];
 
@@ -2055,6 +2199,200 @@ const COLUMNAS = [
   { id: 'cierre',     titulo: 'Oportunidades de cierre', tono: 'cierre' },
 ];
 
+/* --------------------------------------------------------------------------
+   Copiloto Supervisor: avance de los JP del equipo
+   Un proyecto está detenido cuando supera el SLA de su estado sin
+   movimientos (tareas, notas, documentos o cambios de quiebre en GIT/NEXO).
+   SLA provisorios, inventados para el prototipo.
+   -------------------------------------------------------------------------- */
+const SLA_EQUIPO = {
+  inconsistente: { label: 'Quiebre inconsistente',       corto: 'Inconsistente',    sla: 2 },
+  habilitado:    { label: 'Habilitado para avanzar',     corto: 'Habilitado',       sla: 3 },
+  cierre:        { label: 'Oportunidad de cierre',       corto: 'Oportunidad de cierre', sla: 5 },
+  tigo:          { label: 'Espera TIGO sin seguimiento', corto: 'TIGO sin seguimiento', sla: 7 },
+};
+const UMBRAL_APOYO = 15; // % de la cartera detenida desde el que un JP queda "Detenido"
+
+const HOME_SUP = {
+  fecha: '17 de diciembre',
+  resumen: 'Dos de tus seis JP están detenidos: Juan concentra 14 de los 25 proyectos detenidos y no registra movimientos desde el 09/12. Valentina tiene 5 seguimientos a TIGO que vencen mañana.',
+  novedades: [
+    { jp: 'Juan Herrera',   icono: 'i-alert-circle', tono: 'error',   texto: 'Juan Herrera no registra movimientos desde el 09/12.', cuando: 'Hace 8 días' },
+    { jp: 'Matías Fuentes', icono: 'i-trending-down', tono: 'warning', texto: 'Matías Fuentes bajó de 31 a 16 movimientos semanales.', cuando: 'Esta semana' },
+    { jp: 'Valentina Soto', icono: 'i-clock', tono: 'warning', texto: 'Vencen mañana 5 seguimientos a TIGO de Valentina Soto.', cuando: 'Mañana' },
+    { jp: 'Camila Rojas',   icono: 'i-refresh', tono: 'brand', texto: 'Camila Rojas actualizó 6 quiebres con la sugerencia de NEXO AI.', cuando: 'Hoy 08:50' },
+    { jp: 'Diego Muñoz',    icono: 'i-circle-check', tono: 'success', texto: 'Diego Muñoz cerró 2 proyectos en NEXO.', cuando: 'Ayer' },
+    { jp: 'Fernanda Lagos', icono: 'i-send', tono: 'success', texto: 'Fernanda Lagos escaló 3 solicitudes a TIGO dentro del plazo.', cuando: 'Ayer' },
+  ],
+};
+
+/* Cartera por estado (suma 165, el total de la PPT), movimientos diarios de
+   los últimos 7 días y proyectos sin movimiento cerca o sobre el SLA. */
+const EQUIPO = [
+  {
+    nombre: 'Juan Herrera', alerta: '12 oportunidades de cierre · 8 días sin movimiento', extra: '+2 por facturar', cartera: 22, mix: [4, 3, 12, 3],
+    mov: [0, 0, 0, 0, 0, 0, 0], movAnt: 9, cierresMes: 1, promCC: 74, ultimoMov: '09/12',
+    frase: 'Tiene 12 proyectos en oportunidad de cierre hace 8 días y 0 movimientos.',
+    detalle: 'Sin actividad en GIT ni NEXO desde el 09/12. Además, 2 proyectos habilitados para facturar esperan su gestión.',
+    detenidos: [
+      { id: 'CHI-01802', cliente: 'Constructora Andes', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01805', cliente: 'Clínica Alemana Sur', accion: 'Adjuntar evidencia final', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01811', cliente: 'Pesquera Austral', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01814', cliente: 'Hotel Cordillera', accion: 'Paso a producción', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01817', cliente: 'Colegio Los Aromos', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01820', cliente: 'Transportes Ruta 5', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01823', cliente: 'Viña Santa Rita Sur', accion: 'Adjuntar evidencia final', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01826', cliente: 'Municipalidad de Tomé', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01829', cliente: 'Banco del Pacífico', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01832', cliente: 'Farmacias del Valle', accion: 'Paso a producción', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01835', cliente: 'Agrícola Los Olmos', accion: 'Gestionar término', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01838', cliente: 'Retail Norte SpA', accion: 'Cerrar en NEXO', cat: 'cierre', dias: 8 },
+      { id: 'CHI-01841', cliente: 'Logística Biobío', accion: 'Revisar CF', cat: 'habilitado', dias: 8, fact: true },
+      { id: 'CHI-01844', cliente: 'Minera Las Vertientes', accion: 'Solicitar acta', cat: 'habilitado', dias: 8, fact: true },
+    ],
+    mensaje: 'Hola Juan, ¿cómo vas?\n\nRevisando la cartera vi que tienes 12 proyectos en oportunidad de cierre que no registran movimientos desde el 09/12, y 2 proyectos habilitados para facturar (CHI-01841 y CHI-01844).\n\n¿Hay algo que te esté frenando? Si te parece, revisemos juntos hoy cuáles podemos cerrar esta semana.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '09 dic', texto: 'Actualizó el quiebre de CHI-01808 a "Gestionar término".' },
+      { fecha: '05 dic', texto: 'Cerró CHI-01790 en NEXO.' },
+      { fecha: '04 dic', texto: 'Adjuntó el acta firmada de CHI-01796.' },
+    ],
+  },
+  {
+    nombre: 'Matías Fuentes', alerta: '7 habilitados · hasta 6 días sin movimiento', extra: '+2 quiebres inconsistentes', cartera: 34, mix: [12, 11, 5, 6],
+    mov: [5, 4, 3, 2, 1, 1, 0], movAnt: 31, cierresMes: 2, promCC: 58, ultimoMov: 'Ayer',
+    frase: 'Tiene 7 proyectos habilitados para avanzar sin movimiento hace hasta 6 días.',
+    detalle: 'Además, 2 quiebres inconsistentes sin corregir. Su actividad bajó de 31 a 16 movimientos semanales.',
+    detenidos: [
+      { id: 'CHI-02485', cliente: 'Transportes del Norte', accion: 'Enviar a monitoreo', cat: 'habilitado', dias: 6 },
+      { id: 'CHI-01902', cliente: 'Supermercados Austral', accion: 'Revisar CF', cat: 'habilitado', dias: 6, fact: true },
+      { id: 'CHI-01906', cliente: 'Clínica Las Condes Sur', accion: 'Solicitar acta', cat: 'habilitado', dias: 5, fact: true },
+      { id: 'CHI-01909', cliente: 'Inmobiliaria Bosque', accion: 'Gestionar firmas', cat: 'habilitado', dias: 5, fact: true },
+      { id: 'CHI-01913', cliente: 'Puerto Coronel', accion: 'Enviar a monitoreo', cat: 'habilitado', dias: 5 },
+      { id: 'CHI-01917', cliente: 'Universidad Austral', accion: 'Revisar CF', cat: 'habilitado', dias: 4, fact: true },
+      { id: 'CHI-01920', cliente: 'Celulosa del Sur', accion: 'Solicitar acta', cat: 'habilitado', dias: 4 },
+      { id: 'CHI-02488', cliente: 'Laboratorio Andino', accion: 'Actualizar quiebre', cat: 'inconsistente', dias: 4 },
+      { id: 'CHI-01924', cliente: 'Constructora Itata', accion: 'Actualizar quiebre', cat: 'inconsistente', dias: 4 },
+    ],
+    mensaje: 'Hola Matías, ¿cómo vas?\n\nVi que 7 proyectos habilitados para avanzar llevan varios días sin movimiento (4 de ellos se pueden facturar) y que hay 2 quiebres por corregir: CHI-02488 y CHI-01924.\n\n¿Tienes alguna carga extra esta semana? Avísame si necesitas que redistribuyamos algo.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '16 dic', texto: 'Agregó una nota de seguimiento en CHI-01930.' },
+      { fecha: '15 dic', texto: 'Solicitó la corrección de OC de CHI-01911.' },
+      { fecha: '12 dic', texto: 'Cerró CHI-01884 en NEXO.' },
+    ],
+  },
+  {
+    nombre: 'Camila Rojas', alerta: '2 proyectos · hasta 9 días sin movimiento', extra: '3 vencen pronto', cartera: 42, mix: [18, 12, 4, 8],
+    mov: [6, 5, 7, 4, 6, 5, 8], movAnt: 38, cierresMes: 3, promCC: 49, ultimoMov: 'Hoy 08:50',
+    frase: 'Tiene 2 proyectos detenidos y 3 por vencer, en una cartera que avanza.',
+    detalle: 'CHI-02481 lleva 5 días sin gestionar las firmas del acta y la HEM de CHI-00216 lleva 9 días sin escalar.',
+    detenidos: [
+      { id: 'CHI-00216', cliente: 'Farmacias Central', accion: 'Escalar seguimiento HEM', cat: 'tigo', dias: 9 },
+      { id: 'CHI-02481', cliente: 'Retail Austral SpA', accion: 'Gestionar firmas', cat: 'habilitado', dias: 5, fact: true },
+      { id: 'CHI-00511', cliente: 'Inmobiliaria Costanera', accion: 'Reiterar solicitud al AM', cat: 'tigo', dias: 7 },
+      { id: 'CHI-00211', cliente: 'Minera Cerro Alto', accion: 'Solicitar respuesta de OC', cat: 'tigo', dias: 6 },
+      { id: 'CHI-00324', cliente: 'Supermercados Lago', accion: 'Enviar a monitoreo', cat: 'habilitado', dias: 3 },
+    ],
+    mensaje: 'Hola Camila, ¿cómo vas?\n\nTu cartera viene avanzando bien. Solo me quedan dos pendientes: las firmas del acta de CHI-02481 (5 días) y el escalamiento de la HEM de CHI-00216 (9 días). Hoy vence además el envío a monitoreo de CHI-00324.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '17 dic', texto: 'Actualizó 6 quiebres con la sugerencia de NEXO AI.' },
+      { fecha: '16 dic', texto: 'Solicitó el acta de CHI-00652.' },
+      { fecha: '15 dic', texto: 'Cerró CHI-00198 en NEXO.' },
+    ],
+  },
+  {
+    nombre: 'Valentina Soto', alerta: '5 seguimientos a TIGO vencen mañana', extra: null, cartera: 27, mix: [14, 5, 3, 5],
+    mov: [3, 2, 4, 2, 3, 1, 2], movAnt: 19, cierresMes: 2, promCC: 55, ultimoMov: 'Hoy 09:10',
+    frase: 'Tiene 5 solicitudes a TIGO sin seguimiento hace 6 días.',
+    detalle: 'Vencen mañana (SLA de 7 días). El resto de su cartera está dentro de plazo.',
+    detenidos: [
+      { id: 'CHI-02051', cliente: 'Hospital Regional Sur', accion: 'Reiterar corrección de CF', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02055', cliente: 'Forestal Arauco Norte', accion: 'Seguimiento HEM', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02058', cliente: 'Cementos del Pacífico', accion: 'Solicitar OC corregida', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02062', cliente: 'Clínica Valparaíso', accion: 'Seguimiento de acta', cat: 'tigo', dias: 6 },
+      { id: 'CHI-02066', cliente: 'Aguas del Valle', accion: 'Seguimiento HEM', cat: 'tigo', dias: 6 },
+    ],
+    mensaje: 'Hola Valentina, ¿cómo vas?\n\nTe aviso que mañana vencen 5 seguimientos a TIGO (CHI-02051, 02055, 02058, 02062 y 02066). Si alguno no tiene respuesta, NEXO AI te puede preparar el correo de escalamiento.\n\nSaludos,\nRodrigo',
+    actividad: [
+      { fecha: '17 dic', texto: 'Creó la tarea de monitoreo de CHI-02070.' },
+      { fecha: '16 dic', texto: 'Adjuntó evidencia final de CHI-02487.' },
+      { fecha: '13 dic', texto: 'Cerró CHI-02040 en NEXO.' },
+    ],
+  },
+  {
+    nombre: 'Diego Muñoz', alerta: 'Sin proyectos detenidos', extra: null, cartera: 24, mix: [9, 4, 2, 9],
+    mov: [4, 3, 5, 3, 4, 2, 3], movAnt: 22, cierresMes: 5, promCC: 41, ultimoMov: 'Hoy 09:25',
+    frase: 'Cartera al día: 24 movimientos esta semana y 5 cierres en el mes.',
+    detalle: 'Todos sus proyectos están dentro del SLA de su estado.',
+    detenidos: [], mensaje: null,
+    actividad: [
+      { fecha: '17 dic', texto: 'Revisó el CF2 de CHI-02486.' },
+      { fecha: '16 dic', texto: 'Cerró CHI-02110 y CHI-02114 en NEXO.' },
+      { fecha: '15 dic', texto: 'Solicitó el acta de CHI-02482.' },
+    ],
+  },
+  {
+    nombre: 'Fernanda Lagos', alerta: 'Sin proyectos detenidos', extra: '11 esperan a TIGO con seguimiento', cartera: 16, mix: [11, 1, 1, 3],
+    mov: [2, 2, 3, 1, 2, 2, 3], movAnt: 14, cierresMes: 1, promCC: 63, ultimoMov: 'Ayer',
+    frase: '11 proyectos esperan a TIGO, todos con seguimiento dentro del plazo.',
+    detalle: 'La espera no depende de su gestión: escaló 3 solicitudes esta semana.',
+    detenidos: [], mensaje: null,
+    actividad: [
+      { fecha: '16 dic', texto: 'Escaló 3 solicitudes a TIGO por HEM y OC.' },
+      { fecha: '12 dic', texto: 'Cerró CHI-02205 en NEXO.' },
+      { fecha: '10 dic', texto: 'Registró el seguimiento de CHI-02211.' },
+    ],
+  },
+];
+const MIX_EQUIPO = [
+  { label: 'Esperan a TIGO', tono: 'tigo' },
+  { label: 'Habilitados', tono: 'inelcom' },
+  { label: 'Oportunidad de cierre', tono: 'cierre' },
+  { label: 'Al día', tono: 'neutral' },
+];
+
+/* Consultas predefinidas del copiloto del supervisor */
+const COPILOTO_SUP = [
+  {
+    id: 'apoyo', pregunta: '¿Qué JP necesita apoyo hoy?', icono: 'i-users', tipo: 'equipo',
+    intro: 'Dos JP están detenidos y dos tienen plazos por vencer. Te sugiero conversar primero con Juan: lleva 8 días sin movimientos.',
+    items: [
+      { jp: 'Juan Herrera', accion: '14 proyectos detenidos', motivo: '12 en oportunidad de cierre sin movimiento hace 8 días.', etiqueta: 'Detenido', tono: 'error' },
+      { jp: 'Matías Fuentes', accion: '9 proyectos detenidos', motivo: '7 habilitados para avanzar y 2 quiebres inconsistentes.', etiqueta: 'Detenido', tono: 'error' },
+      { jp: 'Valentina Soto', accion: '5 seguimientos por vencer', motivo: 'Solicitudes a TIGO que vencen mañana.', etiqueta: 'En riesgo', tono: 'warning' },
+      { jp: 'Camila Rojas', accion: '2 proyectos detenidos', motivo: 'Firmas de CHI-02481 y HEM de CHI-00216.', etiqueta: 'En riesgo', tono: 'warning' },
+    ],
+  },
+  {
+    id: 'antiguos', pregunta: '¿Qué proyectos llevan más tiempo sin movimiento?', icono: 'i-clock', tipo: 'equipo',
+    intro: 'Estos proyectos son los que más superan el SLA de su estado.',
+    items: [
+      { id: 'CHI-00216', jp: 'Camila Rojas', accion: 'Escalar seguimiento HEM', motivo: 'Camila Rojas · Espera TIGO sin seguimiento (SLA 7 días)', etiqueta: '9 días', tono: 'error' },
+      { id: 'CHI-01841', jp: 'Juan Herrera', accion: 'Revisar CF', motivo: 'Juan Herrera · Habilitado para avanzar (SLA 3 días)', etiqueta: '8 días', tono: 'error' },
+      { id: 'CHI-01802', jp: 'Juan Herrera', accion: 'Gestionar término', motivo: 'Juan Herrera · y otros 11 en oportunidad de cierre (SLA 5 días)', etiqueta: '8 días', tono: 'error' },
+      { id: 'CHI-02485', jp: 'Matías Fuentes', accion: 'Enviar a monitoreo', motivo: 'Matías Fuentes · Habilitado para avanzar (SLA 3 días)', etiqueta: '6 días', tono: 'error' },
+    ],
+  },
+  {
+    id: 'facturacion', pregunta: '¿Cuánta facturación está detenida?', icono: 'i-file-spreadsheet', tipo: 'equipo',
+    intro: '7 proyectos habilitados para facturar no registran movimiento. Destrabarlos depende de gestión interna, no de TIGO.',
+    items: [
+      { jp: 'Matías Fuentes', accion: '4 proyectos', motivo: 'Revisar CF, solicitar actas y gestionar firmas.', etiqueta: 'Hasta 6 días', tono: 'error' },
+      { jp: 'Juan Herrera', accion: '2 proyectos', motivo: 'CHI-01841 (revisar CF) y CHI-01844 (solicitar acta).', etiqueta: '8 días', tono: 'error' },
+      { jp: 'Camila Rojas', accion: '1 proyecto', motivo: 'CHI-02481: gestionar firmas del acta.', etiqueta: '5 días', tono: 'error' },
+    ],
+  },
+  {
+    id: 'semana', pregunta: 'Resumen semanal del equipo', icono: 'i-bar-chart', tipo: 'texto',
+    intro: 'Así avanzó tu equipo en los últimos 7 días:',
+    puntos: [
+      '113 movimientos en total, 15 % menos que la semana anterior. La baja se explica por Juan (0) y Matías (16, antes 31).',
+      '25 proyectos detenidos sobre el SLA: 14 de Juan, 9 de Matías y 2 de Camila.',
+      'Diego y Fernanda mantienen su cartera al día; Fernanda tiene la mayor espera de TIGO, pero con seguimiento.',
+      '14 cierres en el mes. Destrabar las oportunidades de cierre de Juan sumaría hasta 12 más.',
+    ],
+  },
+];
+
 </script>
   <script>
 /* ==========================================================================
@@ -2109,14 +2447,16 @@ const COLUMNAS = [
     origen: null,                                  // vista desde la que se abrió un proyecto
     auditor: { filtro: 'todos', jp: '', q: '' },
     cont: { flujo: 'todos', jp: '' },
-    chat: [],                                      // preguntas ya respondidas
+    chats: { copiloto: [], equipo: [] },           // preguntas ya respondidas, por pantalla
     borradores: {},                                // correos editados, por proyecto
+    chatOculto: store.get('nexoai-chat-oculto', '0') === '1', // panel del copiloto escondido
     chatAmplio: false,                             // copiloto a todo el ancho
   };
   /* Por ahora las tres pantallas se ven con ambos perfiles. Para volver a
      limitarlas, ajustar `roles` aquí y `data-roles` en el sidebar (index.html). */
   const VISTAS = {
     copiloto:    { titulo: 'Copiloto JP',  roles: ['jp', 'supervisor'] },
+    equipo:      { titulo: 'Copiloto Supervisor', roles: ['jp', 'supervisor'] },
     auditor:     { titulo: 'Auditor AI',   roles: ['jp', 'supervisor'] },
     continuidad: { titulo: 'Continuidad',  roles: ['jp', 'supervisor'] },
   };
@@ -2143,7 +2483,7 @@ const COLUMNAS = [
       state.origen = r.vista;
       titulo = VISTAS[r.vista].titulo;
       crumbs = `<span>NEXO AI</span>${ic('i-chevron-right')}<span>Cierre Cliente</span>`;
-      html = { auditor: vistaAuditor, copiloto: vistaCopiloto, continuidad: vistaContinuidad }[r.vista]();
+      html = { auditor: vistaAuditor, copiloto: vistaCopiloto, equipo: vistaEquipo, continuidad: vistaContinuidad }[r.vista]();
     } else {
       location.replace(`#/${inicio()}`);
       return;
@@ -2158,7 +2498,7 @@ const COLUMNAS = [
     $$('.sidenav__link[data-ruta]').forEach(a => {
       if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (r.vista === 'copiloto') restaurarChat();
+    if (r.vista === 'copiloto' || r.vista === 'equipo') restaurarChat();
   }
 
   function setRol(rol) {
@@ -2346,11 +2686,11 @@ const COLUMNAS = [
       <section class="card">
         <div class="proj-head">
           <div class="proj-head__top">
+            <a class="btn btn--secondary btn--sm proj-head__volver" href="#/${state.origen && VISTAS[state.origen]?.roles.includes(state.rol) ? state.origen : inicio()}">${ic('i-arrow-left')}Volver</a>
             <div>
               <div class="proj-head__id"><h2>${p.id}</h2><span class="tag tag--neutral">Cierre Cliente</span>${tagResultado(p.resultado)}</div>
               <p class="proj-head__sub">${esc(p.servicio)} · ${esc(p.cliente)} · JP ${esc(p.jp)}</p>
             </div>
-            <a class="btn btn--secondary btn--sm" href="#/${state.origen && VISTAS[state.origen]?.roles.includes(state.rol) ? state.origen : inicio()}">${ic('i-arrow-left')}Volver</a>
           </div>
           <div class="kpis">
             ${kpi('success', 'i-activity', 'Implementación', `${p.implementacion}%`)}
@@ -2405,7 +2745,6 @@ const COLUMNAS = [
           <div class="sources">
             ${FUENTES.map(f => `<div class="source source--${f.estado}"><span class="source__icon">${ic('i-database')}</span><span class="source__name">${esc(f.nombre)} ${ic(f.estado === 'ok' ? 'i-circle-check' : 'i-alert-triangle')}</span><span class="meta">${esc(f.detalle)}</span></div>`).join('')}
           </div>
-          <p class="caveat" style="margin-top:var(--space-3)">${ic('i-info')}La integración con VIGIA está sujeta a la disponibilidad de la información.</p>
         </section>
       </div>`;
   }
@@ -2674,8 +3013,7 @@ const COLUMNAS = [
             </tbody>
           </table>
         </div>
-      </section>
-      <p class="caveat">${ic('i-info')}Datos PEP desde NEXO y orden de compra adjunta en GIT. La comparación campo a campo está en Documentos.</p>`;
+      </section>`;
   }
 
   /* --- Pestaña Histórico (pág. 1) --- */
@@ -2729,7 +3067,7 @@ const COLUMNAS = [
     const facturables = PROYECTOS.filter(p => p.jp === JP_ACTUAL && p.kanban && p.kanban.facturable);
     const aiResumen = { que: 'Resumen del día a partir del análisis de tu cartera.', fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
     return `
-      <div class="home ${state.chatAmplio ? 'home--amplio' : ''}">
+      <div class="${claseHome()}">
         <div class="home__main">
           <section class="card hello" aria-label="Tu resumen">
             <div class="hello__top">
@@ -2804,12 +3142,23 @@ const COLUMNAS = [
           </section>
         </div>
 
+        ${copilotHtml('Consultas sobre tu cartera')}
+      </div>`;
+  }
+
+  /* Consultas y conversación de la pantalla actual (JP o supervisor) */
+  const deEquipo = () => ruta().vista === 'equipo';
+  const consultas = () => (deEquipo() ? COPILOTO_SUP : COPILOTO);
+  const chat = () => state.chats[deEquipo() ? 'equipo' : 'copiloto'];
+  function copilotHtml(sub) {
+    return `
         <aside class="card copilot" aria-label="NEXO Copilot">
           <div class="copilot__head">
             <span class="bot">${ic('i-sparkles')}</span>
-            <div class="copilot__name"><div class="chat__name">NEXO Copilot</div><div class="meta">Consultas sobre tu cartera</div></div>
-            <button type="button" class="icon-btn" data-limpiar-chat title="Nueva consulta" aria-label="Nueva consulta" ${state.chat.length ? '' : 'hidden'}>${ic('i-refresh')}</button>
+            <div class="copilot__name"><div class="chat__name">NEXO Copilot</div><div class="meta">${esc(sub)}</div></div>
+            <button type="button" class="icon-btn" data-limpiar-chat title="Nueva consulta" aria-label="Nueva consulta" ${chat().length ? '' : 'hidden'}>${ic('i-refresh')}</button>
             ${botonAmpliar()}
+            <button type="button" class="icon-btn" data-ocultar-chat title="Ocultar chat" aria-label="Ocultar chat">${ic('i-panel-close')}</button>
           </div>
           <div class="copilot__log" id="chat-log" aria-live="polite">
             <div class="chat__inner" id="chat-inner">
@@ -2819,14 +3168,23 @@ const COLUMNAS = [
                   <span class="msg__who">NEXO Copilot</span>
                   <p class="msg__text">¿En qué te ayudo? Elige una consulta.</p>
                   <div class="prompts" role="group" aria-label="Consultas disponibles">
-                    ${COPILOTO.map(c => `<button type="button" class="prompt" data-ask="${c.id}">${ic(c.icono)}${esc(c.pregunta)}</button>`).join('')}
+                    ${consultas().map(c => `<button type="button" class="prompt" data-ask="${c.id}">${ic(c.icono)}${esc(c.pregunta)}</button>`).join('')}
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </aside>
-      </div>`;
+        <button type="button" class="copilot-abrir" data-mostrar-chat>${ic('i-sparkles')}NEXO Copilot</button>`;
+  }
+  const claseHome = () => `home${state.chatAmplio ? ' home--amplio' : ''}${state.chatOculto ? ' home--sin-chat' : ''}`;
+  function ocultarChat(oculto) {
+    state.chatOculto = oculto;
+    if (oculto) state.chatAmplio = false;
+    store.set('nexoai-chat-oculto', oculto ? '1' : '0');
+    $('.home').className = claseHome();
+    $('[data-ampliar-chat]').outerHTML = botonAmpliar();
+    (oculto ? $('[data-mostrar-chat]') : $('[data-ocultar-chat]')).focus();
   }
 
   const botonAmpliar = () => {
@@ -2841,7 +3199,7 @@ const COLUMNAS = [
   }
 
   function respuestaHtml(c) {
-    const aiInfo = { que: `Respuesta a "${c.pregunta}" a partir del análisis de tu cartera.`, fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
+    const aiInfo = { que: `Respuesta a "${c.pregunta}" a partir del análisis de ${deEquipo() ? 'las carteras de tu equipo' : 'tu cartera'}.`, fuentes: 'GIT (tareas, notas y adjuntos), quiebres de NEXO y plazos de cada flujo.', reglas: 'Reglas de proveedores, facturación, monitoreo y cierre.' };
     let cuerpo = '';
     if (c.tipo === 'prioridades') {
       cuerpo = `<div class="prio">${c.items.map((it, i) => `
@@ -2852,6 +3210,19 @@ const COLUMNAS = [
           <span class="muted">${esc(it.motivo)}</span>
         </button>`).join('')}</div>
         <p class="meta">${esc(c.pie)} <button type="button" class="btn-link" data-go="#/continuidad">Ver tablero de Continuidad</button></p>`;
+    } else if (c.tipo === 'texto') {
+      cuerpo = `<ul class="puntos">${c.puntos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    } else if (c.tipo === 'equipo') {
+      cuerpo = `<ul class="alist">${c.items.map(it => `
+        <li class="alist__item">
+          <button type="button" class="alist__main" ${it.id && P[it.id] ? `data-go="#/proyecto/${it.id}/resumen"` : `data-jp="${esc(it.jp)}"`}>
+            <span class="alist__id">${esc(it.id || it.jp)}</span>
+            <strong>${esc(it.accion)}</strong>
+            <span class="muted">${esc(it.motivo)}</span>
+            <span class="tag tag--${it.tono}">${esc(it.etiqueta)}</span>
+          </button>
+          ${ic('i-chevron-right')}
+        </li>`).join('')}</ul>`;
     } else {
       const esEscalar = c.tipo === 'escalar';
       cuerpo = `<ul class="alist">${c.items.map(it => `
@@ -2865,7 +3236,7 @@ const COLUMNAS = [
           ${esEscalar ? `<button type="button" class="btn btn--primary btn--sm" data-escalar="${it.id}">${ic('i-mail')}Generar correo</button>` : ic('i-chevron-right')}
         </li>`).join('')}</ul>`;
     }
-    const otras = COPILOTO.filter(o => o.id !== c.id);
+    const otras = consultas().filter(o => o.id !== c.id);
     return `
       <div class="msg">
         <span class="bot bot--sm">${ic('i-sparkles')}</span>
@@ -2885,19 +3256,19 @@ const COLUMNAS = [
   let escribiendo = false;
   function preguntar(id) {
     if (escribiendo) return;
-    const c = COPILOTO.find(x => x.id === id);
+    const c = consultas().find(x => x.id === id);
     const cont = $('#chat-inner');
     if (!c || !cont) return;
     escribiendo = true;
     cont.insertAdjacentHTML('beforeend', burbuja(c));
     const t = document.createElement('div');
     t.className = 'msg';
-    t.innerHTML = `<span class="bot bot--sm">${ic('i-sparkles')}</span><div class="msg__body"><span class="typing" role="status"><span></span><span></span><span></span>Analizando tu cartera…</span></div>`;
+    t.innerHTML = `<span class="bot bot--sm">${ic('i-sparkles')}</span><div class="msg__body"><span class="typing" role="status"><span></span><span></span><span></span>Analizando ${deEquipo() ? 'tu equipo' : 'tu cartera'}…</span></div>`;
     cont.append(t);
     desplazarA(t, 'fin');
     setTimeout(() => {
       t.outerHTML = respuestaHtml(c);
-      state.chat.push(id);
+      chat().push(id);
       escribiendo = false;
       const limpiar = $('[data-limpiar-chat]'); if (limpiar) limpiar.hidden = false;
       const ult = cont.lastElementChild;
@@ -2915,9 +3286,208 @@ const COLUMNAS = [
   }
   function restaurarChat() {
     const cont = $('#chat-inner');
-    state.chat.forEach(id => {
-      const c = COPILOTO.find(x => x.id === id);
+    chat().forEach(id => {
+      const c = consultas().find(x => x.id === id);
       cont.insertAdjacentHTML('beforeend', burbuja(c) + respuestaHtml(c));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Copiloto Supervisor: avance de los JP
+     ------------------------------------------------------------------------ */
+  const EQ = Object.fromEntries(EQUIPO.map(j => [j.nombre, j]));
+  const iniciales = nombre => nombre.split(' ').map(x => x[0]).join('').slice(0, 2);
+  const suma = xs => xs.reduce((a, b) => a + b, 0);
+  const vencido = d => d.dias > SLA_EQUIPO[d.cat].sla;
+  function situacionJP(j) {
+    const vencidos = j.detenidos.filter(vencido).length;
+    const riesgo = j.detenidos.length - vencidos;
+    const pct = Math.round(vencidos / j.cartera * 100);
+    const estado = pct >= UMBRAL_APOYO ? 'apoyo' : (vencidos || riesgo) ? 'riesgo' : 'aldia';
+    const mov = suma(j.mov);
+    return { vencidos, riesgo, pct, estado, mov, tendencia: Math.round((mov - j.movAnt) / j.movAnt * 100) };
+  }
+  const ESTADO_JP = {
+    apoyo: { label: 'Detenido',       tono: 'error',   icono: 'i-alert-triangle', orden: 0 },
+    riesgo: { label: 'En riesgo',     tono: 'warning', icono: 'i-clock',          orden: 1 },
+    aldia: { label: 'Al día',         tono: 'success', icono: 'i-circle-check',   orden: 2 },
+  };
+  const tagEstadoJP = (k, lg) => `<span class="tag tag--${ESTADO_JP[k].tono} tag--estado${lg ? ' tag--lg' : ''}">${ic(ESTADO_JP[k].icono)}${ESTADO_JP[k].label}</span>`;
+  const avatar = (nombre, cls = '') => `<span class="av ${cls}" aria-hidden="true">${esc(iniciales(nombre))}</span>`;
+  const mixBar = j => `<span class="mix__bar mix__bar--sm" role="img" aria-label="${MIX_EQUIPO.map((m, i) => `${j.mix[i]} ${m.label.toLowerCase()}`).join(', ')}">${MIX_EQUIPO.map((m, i) => `<span class="mix__seg mix__seg--${m.tono}" style="flex:${j.mix[i]}"></span>`).join('')}</span>`;
+  const spark = j => {
+    const max = Math.max(...j.mov, 1);
+    return `<span class="spark ${suma(j.mov) ? '' : 'spark--cero'}" aria-hidden="true">${j.mov.map(v => `<span style="height:${Math.max(8, v / max * 100)}%"></span>`).join('')}</span>`;
+  };
+  const tendencia = s => s.tendencia === 0 ? '' : `<span class="trend ${s.tendencia < 0 ? 'c-err' : 'c-ok'}">${ic(s.tendencia < 0 ? 'i-trending-down' : 'i-trending-up')}${Math.abs(s.tendencia)} %</span>`;
+  const equipoOrdenado = () => EQUIPO.map(j => ({ j, s: situacionJP(j) }))
+    .sort((a, b) => ESTADO_JP[a.s.estado].orden - ESTADO_JP[b.s.estado].orden || b.s.pct - a.s.pct || b.s.riesgo - a.s.riesgo);
+
+  function vistaEquipo() {
+    const filas = equipoOrdenado();
+    const total = suma(EQUIPO.map(j => j.cartera));
+    const global = MIX_EQUIPO.map((m, i) => suma(EQUIPO.map(j => j.mix[i])));
+    const vencidos = suma(filas.map(f => f.s.vencidos));
+    const riesgo = suma(filas.map(f => f.s.riesgo));
+    const mov = suma(filas.map(f => f.s.mov)), movAnt = suma(EQUIPO.map(j => j.movAnt));
+    const tend = Math.round((mov - movAnt) / movAnt * 100);
+    const fact = EQUIPO.map(j => ({ j, n: j.detenidos.filter(d => d.fact && vencido(d)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+    const nombre = PERFILES.supervisor.nombre;
+    const apoyo = filas.filter(f => f.s.estado !== 'aldia').length;
+    const aiResumen = { que: 'Resumen del día a partir del avance de las carteras de tu equipo.', fuentes: 'Movimientos en GIT (tareas, notas y adjuntos) y cambios de quiebre en NEXO.', reglas: `Proyecto detenido: supera el SLA de su estado sin movimientos. ${Object.values(SLA_EQUIPO).map(c => `${c.corto} ${c.sla} días`).join(' · ')}.` };
+    return `
+      <div class="${claseHome()}">
+        <div class="home__main">
+          <section class="card hello" aria-label="Resumen del equipo">
+            <div class="hello__top">
+              <span class="hello__avatar" aria-hidden="true">${esc(iniciales(nombre))}</span>
+              <div>
+                <h2 class="hello__title">Buenos días, ${esc(nombre.split(' ')[0])}</h2>
+                <p class="muted">${esc(PERFILES.supervisor.rol)} · Cierre Cliente · ${esc(HOME_SUP.fecha)}</p>
+              </div>
+            </div>
+            <dl class="tstats">
+              <div><dt>En Cierre Cliente</dt><dd>${total}</dd><span class="meta">${EQUIPO.length} JP</span></div>
+              <div><dt>Detenidos</dt><dd class="c-err">${vencidos}</dd><span class="meta">${Math.round(vencidos / total * 100)} % sobre el SLA</span></div>
+              <div><dt>Por vencer</dt><dd class="c-warn">${riesgo}</dd><span class="meta">en las próximas 24 h</span></div>
+              <div><dt>Movimientos (7 días)</dt><dd>${mov}</dd><span class="meta ${tend < 0 ? 'c-err' : 'c-ok'}">${tend < 0 ? '' : '+'}${tend} % vs. sem. anterior</span></div>
+            </dl>
+            <div class="mix">
+              <div class="mix__head"><h3 class="section-title">Cartera del equipo</h3><span class="muted"><strong class="mix__total">${total}</strong> proyectos en Cierre Cliente</span></div>
+              <div class="mix__bar" role="img" aria-label="${MIX_EQUIPO.map((m, i) => `${global[i]} ${m.label.toLowerCase()}`).join(', ')}">
+                ${MIX_EQUIPO.map((m, i) => `<span class="mix__seg mix__seg--${m.tono}" style="flex:${global[i]}"></span>`).join('')}
+              </div>
+              <ul class="mix__legend">
+                ${MIX_EQUIPO.map((m, i) => `<li><span class="mix__dot mix__seg--${m.tono}" aria-hidden="true"></span><strong>${global[i]}</strong> ${esc(m.label)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="billing">
+              <span class="billing__icon">${ic('i-file-spreadsheet')}</span>
+              <div class="billing__text">
+                <strong>Facturación detenida · ${suma(fact.map(x => x.n))} proyectos</strong>
+                <span class="muted">Habilitados para facturar y sin movimiento.</span>
+              </div>
+              <div class="billing__ids">
+                ${fact.map(x => `<button type="button" class="chip chip--plain" data-jp="${esc(x.j.nombre)}">${esc(x.j.nombre)} · ${x.n}</button>`).join('')}
+              </div>
+            </div>
+            <div class="hello__summary">
+              <p>${esc(HOME_SUP.resumen)}</p>
+              ${aiLabel(aiResumen)}
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-eq">
+            <div class="card__head">
+              <h2 class="card__title" id="t-eq">${ic('i-users')}Tu equipo</h2>
+              <span class="muted">${apoyo} de ${EQUIPO.length} requieren atención</span>
+            </div>
+            <div class="card__body">${listaEquipo(filas)}</div>
+          </section>
+
+          <section class="card" aria-labelledby="t-mov">
+            <div class="card__head">
+              <h2 class="card__title" id="t-mov">${ic('i-inbox')}Novedades del equipo</h2>
+              <span class="muted">Actualizado ${ANALISIS.fecha.toLowerCase()} ${ANALISIS.hora}</span>
+            </div>
+            <div class="card__body">
+              <ul class="feed">
+                ${HOME_SUP.novedades.map(n => `
+                  <li class="feed__item">
+                    <button type="button" class="feed__main" data-jp="${esc(n.jp)}">
+                      <span class="feed__icon feed__icon--${n.tono}">${ic(n.icono)}</span>
+                      <span class="feed__text">${esc(n.texto)}<span class="meta">${esc(n.cuando)}</span></span>
+                    </button>
+                  </li>`).join('')}
+              </ul>
+            </div>
+          </section>
+        </div>
+        ${copilotHtml('Consultas sobre tu equipo')}
+      </div>`;
+  }
+
+  function listaEquipo(filas) {
+    return `<ul class="team">${filas.map(({ j, s }) => `
+      <li>
+        <button type="button" class="team__row" data-jp="${esc(j.nombre)}">
+          ${avatar(j.nombre, `av--${s.estado}`)}
+          <span class="team__body">
+            <span class="team__head"><strong class="team__name">${esc(j.nombre)}</strong><span class="meta">${j.cartera} proyectos</span>${mixBar(j)}${tagEstadoJP(s.estado)}</span>
+            <span class="team__alerta team__alerta--${s.estado}">${ic(ESTADO_JP[s.estado].icono)}<strong>${esc(j.alerta)}</strong>${j.extra ? `<span class="team__extra">${esc(j.extra)}</span>` : ''}</span>
+            <span class="team__mov"><span><strong>${s.mov}</strong> movimientos en 7 días</span><span class="meta">· Último: ${esc(j.ultimoMov)}</span></span>
+          </span>
+          ${ic('i-chevron-right', 'team__arrow')}
+        </button>
+      </li>`).join('')}</ul>`;
+  }
+
+  /* Ficha del JP: identidad, alerta, cifras clave, dónde está detenido y por qué */
+  function abrirJP(nombre) {
+    const j = EQ[nombre]; if (!j) return;
+    const s = situacionJP(j);
+    const e = ESTADO_JP[s.estado];
+    const primero = nombre.split(' ')[0];
+    const enContinuidad = PROYECTOS.some(p => p.jp === nombre);
+    const fila = d => {
+      const txt = `<span class="slist__id">${d.id}</span><span class="slist__txt"><strong>${esc(d.accion)}</strong><span class="muted">${esc(d.cliente)}</span></span><span class="dias dias--${vencido(d) ? 'error' : 'warning'}">${d.dias} d</span>`;
+      return `<li>${P[d.id] ? `<button type="button" class="slist__row" data-preview="${d.id}">${txt}${ic('i-chevron-right')}</button>` : `<div class="slist__row">${txt}</div>`}</li>`;
+    };
+    const grupos = Object.keys(SLA_EQUIPO)
+      .map(cat => ({ cat, ds: j.detenidos.filter(d => d.cat === cat).sort((a, b) => b.dias - a.dias) }))
+      .filter(g => g.ds.length).sort((a, b) => b.ds.length - a.ds.length);
+    abrirModal({
+      ruta: `<span>${ic('i-users')}Tu equipo</span><span class="modal__sep" aria-hidden="true">/</span><span>Jefe de proyecto</span>`,
+      abrir: enContinuidad ? `<button type="button" class="btn btn--secondary btn--sm" data-ir-cont="${esc(nombre)}">${ic('i-kanban')}Ver su cartera en Continuidad</button>` : '',
+      cabeza: `
+        <div class="ficha__cab">
+          ${avatar(nombre, 'av--lg')}
+          <div class="ficha__id">
+            <h2 class="modal__title" id="modal-title">${esc(nombre)}</h2>
+            <span class="muted">${j.cartera} proyectos en Cierre Cliente · Último movimiento: ${esc(j.ultimoMov)}</span>
+          </div>
+          ${tagEstadoJP(s.estado, true)}
+        </div>`,
+      cuerpo: `
+        <div class="ficha__alerta ficha__alerta--${s.estado}">
+          <span class="ficha__alerta-ic">${ic(e.icono)}</span>
+          <div>
+            <p class="ficha__alerta-tit">${esc(j.alerta)}${j.extra ? `<span class="team__extra">${esc(j.extra)}</span>` : ''}</p>
+            <p class="ficha__alerta-txt">${esc(j.detalle)}</p>
+          </div>
+        </div>
+
+          <section class="modal__sec">
+            <h3 class="ficha__h">${ic('i-clock')}Dónde está detenido</h3>
+            ${grupos.length ? grupos.map(g => `
+              <div class="fgrupo fgrupo--${g.ds.some(vencido) ? 'error' : 'warning'}">
+                <div class="fgrupo__head"><strong>${esc(SLA_EQUIPO[g.cat].label)}</strong><span class="fgrupo__n">${g.ds.length} ${g.ds.length === 1 ? 'proyecto' : 'proyectos'}</span></div>
+                <ul class="slist">${g.ds.slice(0, 3).map(fila).join('')}</ul>
+                ${g.ds.length > 3 ? `<details class="slist__mas"><summary>Ver ${g.ds.length - 3} más${ic('i-chevron-down')}</summary><ul class="slist">${g.ds.slice(3).map(fila).join('')}</ul></details>` : ''}
+              </div>`).join('') : `
+              <p class="ficha__vacio">${ic('i-circle-check')}Ningún proyecto supera el SLA de su estado.</p>`}
+          </section>
+
+        ${j.mensaje ? `
+        <section class="ficha__msg">
+          <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-message')}Mensaje sugerido para ${esc(primero)}</h3>${aiLabel({ que: 'Borrador de mensaje de apoyo a partir de los proyectos detenidos del JP.', fuentes: 'Movimientos en GIT y quiebres de NEXO.', reglas: 'SLA de proyecto detenido por estado.' })}</div>
+          <div class="field"><label for="msg-jp" class="sr-only">Mensaje</label><textarea id="msg-jp" class="input" rows="7">${esc(j.mensaje)}</textarea></div>
+          <div class="modal__acciones">
+            <button type="button" class="btn btn--primary" data-copiar-msg>${ic('i-copy')}Copiar mensaje</button>
+          </div>
+        </section>` : ''}`,
+      lado: `
+        <div class="modal__card ficha__lado">
+            <section class="modal__sec">
+              <h3 class="ficha__h">${ic('i-briefcase')}Su cartera</h3>
+              ${mixBar(j)}
+              <ul class="mix__legend mix__legend--col">${MIX_EQUIPO.map((m, i) => `<li><span class="mix__dot mix__seg--${m.tono}" aria-hidden="true"></span><strong>${j.mix[i]}</strong> ${esc(m.label)}</li>`).join('')}</ul>
+            </section>
+            <section class="modal__sec">
+              <h3 class="ficha__h">${ic('i-history')}Actividad reciente</h3>
+              <ol class="timeline timeline--corta">${j.actividad.map(a => `<li><span class="timeline__date">${esc(a.fecha)}</span><div class="timeline__body">${esc(a.texto)}</div></li>`).join('')}</ol>
+            </section>
+        </div>`,
     });
   }
 
@@ -2971,13 +3541,12 @@ const COLUMNAS = [
     const f = state.cont;
     return PROYECTOS
       .filter(p => p.kanban)
-      .filter(p => state.rol === 'supervisor' || p.jp === JP_ACTUAL)
-      .filter(p => !f.jp || p.jp === f.jp)
+      .filter(p => f.jp ? p.jp === f.jp : (state.rol === 'supervisor' || p.jp === JP_ACTUAL))
       .filter(p => f.flujo === 'todos' || p.flujo === f.flujo);
   }
 
   function vistaContinuidad() {
-    const esJP = state.rol === 'jp';
+    const esJP = state.rol === 'jp' && !state.cont.jp; // con un JP elegido desde el Copiloto Supervisor se muestra el filtro
     return `
       <section class="card">
         <div class="card__head">
@@ -3024,12 +3593,13 @@ const COLUMNAS = [
   /* Modal de dos columnas: a la izquierda lo que hay que hacer y por qué;
      a la derecha el estado y los datos de consulta. */
   let foco = null;
-  function abrirModal({ ruta, abrir, titulo, cuerpo, lado }) {
+  function abrirModal({ ruta, abrir, titulo, cabeza, cuerpo, lado }) {
     cerrarAi();
     if ($('#modal-backdrop').hidden) foco = document.activeElement;
     $('#modal-ruta').innerHTML = ruta;
     $('#modal-abrir').innerHTML = abrir;
-    $('#modal-title').textContent = titulo;
+    $('#modal-cab').innerHTML = cabeza || `<h2 class="modal__title" id="modal-title">${esc(titulo)}</h2>`;
+    $('#modal').classList.toggle('modal--una', !lado);
     $('#modal-main').innerHTML = cuerpo;
     $('#modal-side').innerHTML = lado;
     $('#modal-backdrop').hidden = false;
@@ -3196,10 +3766,17 @@ const COLUMNAS = [
 
     const esc_ = t.closest('[data-escalar]');
     if (esc_) { e.stopPropagation(); abrirEscalamiento(esc_.dataset.escalar); return; }
-    if (t.closest('[data-limpiar-chat]')) { state.chat = []; render(); return; }
+    if (t.closest('[data-limpiar-chat]')) { chat().length = 0; render(); return; }
     if (t.closest('[data-ampliar-chat]')) { ampliarChat(); return; }
+    if (t.closest('[data-ocultar-chat]')) { ocultarChat(true); return; }
+    if (t.closest('[data-mostrar-chat]')) { ocultarChat(false); return; }
     const ask = t.closest('[data-ask]');
     if (ask) { preguntar(ask.dataset.ask); return; }
+    const jp = t.closest('[data-jp]');
+    if (jp) { abrirJP(jp.dataset.jp); return; }
+    const irCont = t.closest('[data-ir-cont]');
+    if (irCont) { state.cont = { flujo: 'todos', jp: irCont.dataset.irCont }; ir('#/continuidad'); return; }
+    if (t.closest('[data-copiar-msg]')) { copiar($('#msg-jp').value, 'Mensaje copiado al portapapeles'); return; }
     const prev = t.closest('[data-preview]');
     if (prev) { abrirVistaPrevia(prev.dataset.preview); return; }
     const go = t.closest('[data-go]');
