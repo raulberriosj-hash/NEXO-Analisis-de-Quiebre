@@ -46,6 +46,7 @@
      2. Estado y navegación
      ------------------------------------------------------------------------ */
   const state = {
+    pe: { cat: 'todos', sit: 'todos', jp: '' },
     rol: store.get('nexoai-rol', 'jp') === 'supervisor' ? 'supervisor' : 'jp',
     origen: null,                                  // vista desde la que se abrió un proyecto
     auditor: { filtro: 'todos', jp: '', q: '' },
@@ -106,6 +107,7 @@
 
   function setRol(rol) {
     state.rol = rol;
+    state.cont.jp = ''; // el filtro por JP elegido desde el Copiloto Supervisor no pasa al otro perfil
     store.set('nexoai-rol', rol);
     $('#rol').value = rol;
     $('#perfil-nombre').textContent = PERFILES[rol].nombre;
@@ -949,19 +951,19 @@
                 <p class="muted">${esc(PERFILES.supervisor.rol)} · Cierre Cliente · ${esc(HOME_SUP.fecha)}</p>
               </div>
             </div>
-            <dl class="tstats">
-              <div><dt>En Cierre Cliente</dt><dd>${total}</dd><span class="meta">${EQUIPO.length} JP</span></div>
-              <div><dt>Detenidos</dt><dd class="c-err">${vencidos}</dd><span class="meta">${Math.round(vencidos / total * 100)} % sobre el SLA</span></div>
-              <div><dt>Por vencer</dt><dd class="c-warn">${riesgo}</dd><span class="meta">en las próximas 24 h</span></div>
-              <div><dt>Movimientos (7 días)</dt><dd>${mov}</dd><span class="meta ${tend < 0 ? 'c-err' : 'c-ok'}">${tend < 0 ? '' : '+'}${tend} % vs. sem. anterior</span></div>
-            </dl>
+            <div class="tstats">
+              <button type="button" class="tstat" data-pe-abrir="todos"><span class="tstat__dt">En Cierre Cliente</span><span class="tstat__dd">${total}</span><span class="meta">${EQUIPO.length} JP</span></button>
+              <button type="button" class="tstat" data-pe-abrir="vencido"><span class="tstat__dt">Detenidos</span><span class="tstat__dd c-err">${vencidos}</span><span class="meta">${Math.round(vencidos / total * 100)} % sobre el SLA</span></button>
+              <button type="button" class="tstat" data-pe-abrir="riesgo"><span class="tstat__dt">Por vencer</span><span class="tstat__dd c-warn">${riesgo}</span><span class="meta">en las próximas 24 h</span></button>
+              <button type="button" class="tstat" data-movimientos><span class="tstat__dt">Movimientos (7 días)</span><span class="tstat__dd">${mov}</span><span class="meta ${tend < 0 ? 'c-err' : 'c-ok'}">${tend < 0 ? '' : '+'}${tend} % vs. sem. anterior</span></button>
+            </div>
             <div class="mix">
               <div class="mix__head"><h3 class="section-title">Cartera del equipo</h3><span class="muted"><strong class="mix__total">${total}</strong> proyectos en Cierre Cliente</span></div>
-              <div class="mix__bar" role="img" aria-label="${MIX_EQUIPO.map((m, i) => `${global[i]} ${m.label.toLowerCase()}`).join(', ')}">
-                ${MIX_EQUIPO.map((m, i) => `<span class="mix__seg mix__seg--${m.tono}" style="flex:${global[i]}"></span>`).join('')}
+              <div class="mix__bar mix__bar--btn">
+                ${MIX_EQUIPO.map((m, i) => `<button type="button" class="mix__seg mix__seg--${m.tono}" style="flex:${global[i]}" data-pe-cat="${m.tono}" aria-label="Ver ${global[i]} proyectos: ${esc(m.label)}" title="${global[i]} · ${esc(m.label)}"></button>`).join('')}
               </div>
               <ul class="mix__legend">
-                ${MIX_EQUIPO.map((m, i) => `<li><span class="mix__dot mix__seg--${m.tono}" aria-hidden="true"></span><strong>${global[i]}</strong> ${esc(m.label)}</li>`).join('')}
+                ${MIX_EQUIPO.map((m, i) => `<li><button type="button" class="mix__item" data-pe-cat="${m.tono}"><span class="mix__dot mix__seg--${m.tono}" aria-hidden="true"></span><strong>${global[i]}</strong> ${esc(m.label)}</button></li>`).join('')}
               </ul>
             </div>
             <div class="billing">
@@ -1091,6 +1093,186 @@
               <ol class="timeline timeline--corta">${j.actividad.map(a => `<li><span class="timeline__date">${esc(a.fecha)}</span><div class="timeline__body">${esc(a.texto)}</div></li>`).join('')}</ol>
             </section>
         </div>`,
+    });
+  }
+
+  /* Cartera de ejemplo del equipo: respeta la composición de cada JP (mix),
+     sus proyectos detenidos y los proyectos reales de NEXO. El resto se
+     genera con una semilla fija para que el prototipo sea estable. */
+  const CAT_MIX = MIX_EQUIPO.map(m => m.tono); // tigo, inelcom, cierre, neutral
+  const ACCIONES_EQ = {
+    tigo: ['HEM en proceso', 'OC pendiente', 'Acta en revisión de TIGO', 'Corrección de CF en TIGO'],
+    inelcom: ['Solicitar acta', 'Revisar CF', 'Gestionar firmas', 'Enviar a monitoreo'],
+    cierre: ['Gestionar término', 'Adjuntar evidencia final', 'Cerrar en NEXO', 'Paso a producción'],
+    neutral: ['Implementación en curso', 'Validación técnica', 'En monitoreo', 'Habilitación de servicio'],
+  };
+  const CLIENTES_EQ = ['Aguas Andinas Sur', 'Hospital Base Osorno', 'Viña Concha Sur', 'Puerto Lirquén', 'Clínica Bío Bío', 'Forestal Mininco', 'Retail Centro SpA', 'Colegio Alemán Sur', 'Municipalidad de Penco', 'Banco Austral', 'Pesquera Itata', 'Universidad del Mar', 'Constructora Sur', 'Hotel Patagonia', 'Agrícola Ñuble', 'Transportes Andes', 'Minera Antucoya', 'Farmacias Sur', 'Laboratorio Bío', 'Inmobiliaria Penco', 'Supermercados Ñuble', 'Celulosa Arauco Sur', 'Clínica Puerto Montt', 'Logística Central', 'Energía Austral', 'Cementos Bío Bío', 'Frigorífico Sur', 'Correos Regional', 'Telecom Valdivia', 'Seguros del Sur'];
+  const BASE_ID = { 'Juan Herrera': 1850, 'Matías Fuentes': 1940, 'Camila Rojas': 700, 'Valentina Soto': 2070, 'Diego Muñoz': 2120, 'Fernanda Lagos': 2210 };
+  const catProyecto = p => p.resultado === 'oportunidad' ? 'cierre' : p.detectado?.resp === 'TIGO' ? 'tigo' : p.detectado?.resp === 'Inelcom' ? 'inelcom' : 'neutral';
+  const CAT_DETENIDO = { tigo: 'tigo', habilitado: 'inelcom', cierre: 'cierre' };
+  const SLA_MIX = { tigo: 7, inelcom: 3, cierre: 5, neutral: null };
+  let carteraEq = null;
+  function carteraEquipo() {
+    if (carteraEq) return carteraEq;
+    let semilla = 17;
+    const azar = n => { semilla = (semilla * 9301 + 49297) % 233280; return Math.floor(semilla / 233280 * n); };
+    const usados = new Set(PROYECTOS.map(p => p.id));
+    EQUIPO.forEach(j => j.detenidos.forEach(d => usados.add(d.id)));
+    carteraEq = [];
+    EQUIPO.forEach(j => {
+      let sig = BASE_ID[j.nombre];
+      const nuevoId = () => { let id; do { id = `CHI-${String(sig++).padStart(5, '0')}`; } while (usados.has(id)); usados.add(id); return id; };
+      CAT_MIX.forEach((cat, i) => {
+        const lista = j.detenidos.filter(d => (CAT_DETENIDO[d.cat] || (P[d.id] ? catProyecto(P[d.id]) : 'inelcom')) === cat)
+          .map(d => ({ id: d.id, cliente: d.cliente, accion: d.accion, dias: d.dias, situacion: vencido(d) ? 'vencido' : 'riesgo', sla: d.cat }));
+        PROYECTOS.filter(p => p.jp === j.nombre && catProyecto(p) === cat && !lista.some(x => x.id === p.id)).forEach(p =>
+          lista.push({ id: p.id, cliente: p.cliente, accion: p.tituloAccion || p.kanban?.accion || p.detectado?.quiebre || 'Revisar quiebre', dias: azar(SLA_MIX[cat] ? SLA_MIX[cat] - 1 : 3), situacion: 'plazo' }));
+        while (lista.length < j.mix[i]) {
+          lista.push({ id: nuevoId(), cliente: CLIENTES_EQ[azar(CLIENTES_EQ.length)], accion: ACCIONES_EQ[cat][azar(4)], dias: azar(SLA_MIX[cat] ? SLA_MIX[cat] - 1 : 3), situacion: 'plazo' });
+        }
+        lista.forEach(x => carteraEq.push({ ...x, jp: j.nombre, cat }));
+      });
+    });
+    return carteraEq;
+  }
+
+  const SIT_EQ = {
+    todos: { label: 'Todas' },
+    vencido: { label: 'Detenidos', tag: 'error', texto: 'Detenido' },
+    riesgo: { label: 'Por vencer', tag: 'warning', texto: 'Por vencer' },
+    plazo: { label: 'En plazo', texto: 'En plazo' },
+  };
+  const ORDEN_SIT = { vencido: 0, riesgo: 1, plazo: 2 };
+
+  function cuerpoCarteraEq() {
+    const f = state.pe;
+    const todo = carteraEquipo();
+    const porSit = todo.filter(x => f.sit === 'todos' || x.situacion === f.sit);
+    const porCat = todo.filter(x => f.cat === 'todos' || x.cat === f.cat);
+    const filas = porSit.filter(x => (f.cat === 'todos' || x.cat === f.cat) && (!f.jp || x.jp === f.jp))
+      .sort((a, b) => ORDEN_SIT[a.situacion] - ORDEN_SIT[b.situacion] || b.dias - a.dias || a.id.localeCompare(b.id));
+    const sinJP = porSit.filter(x => f.cat === 'todos' || x.cat === f.cat);
+    const porJP = EQUIPO.map(j => ({ j, n: sinJP.filter(x => x.jp === j.nombre).length })).sort((a, b) => b.n - a.n);
+    const max = Math.max(1, ...porJP.map(x => x.n));
+    const mixDe = t => MIX_EQUIPO.find(m => m.tono === t);
+    const segCat = (id, label, n, dot) => `<button type="button" data-pe-f="cat:${id}" aria-pressed="${f.cat === id}">${dot ? `<span class="mix__dot mix__seg--${id}" aria-hidden="true"></span>` : ''}${label} <span class="seg__n">${n}</span></button>`;
+    const segSit = (id, n) => `<button type="button" data-pe-f="sit:${id}" aria-pressed="${f.sit === id}">${SIT_EQ[id].label} <span class="seg__n">${n}</span></button>`;
+    const fila = x => {
+      const sit = SIT_EQ[x.situacion];
+      const m = mixDe(x.cat);
+      const abre = P[x.id] ? ` class="row" data-preview="${x.id}"` : '';
+      return `<tr${abre}>
+        <td>${P[x.id] ? `<button type="button" class="cell-id link-id" data-preview="${x.id}">${x.id}</button>` : `<span class="cell-id">${x.id}</span>`}</td>
+        <td><div class="cell-2"><strong>${esc(x.accion)}</strong><span class="muted">${esc(x.cliente)}</span></div></td>
+        <td><span class="pe-estado"><span class="mix__dot mix__seg--${x.cat}" aria-hidden="true"></span>${esc(m.label)}</span></td>
+        <td><button type="button" class="pe-jp" data-jp="${esc(x.jp)}">${avatar(x.jp, 'av--sm')}${esc(x.jp)}</button></td>
+        <td class="pe-dias">${x.dias} ${x.dias === 1 ? 'día' : 'días'}</td>
+        <td>${sit.tag ? `<span class="dias dias--${sit.tag}">${sit.texto}</span>` : `<span class="muted">${sit.texto}</span>`}</td>
+      </tr>`;
+    };
+    return `
+      <div class="pe-filtros">
+        <div class="seg seg--wrap" role="group" aria-label="Estado">
+          ${segCat('todos', 'Todos', porSit.length, false)}
+          ${MIX_EQUIPO.map(m => segCat(m.tono, esc(m.label), porSit.filter(x => x.cat === m.tono).length, true)).join('')}
+        </div>
+        <div class="seg" role="group" aria-label="Situación respecto del SLA">
+          ${['todos', 'vencido', 'riesgo', 'plazo'].map(id => segSit(id, id === 'todos' ? porCat.length : porCat.filter(x => x.situacion === id).length)).join('')}
+        </div>
+      </div>
+
+      <section class="modal__sec">
+        <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-users')}Por jefe de proyecto</h3>${f.jp ? `<button type="button" class="chip chip--plain" data-pe-f="jp:">${esc(f.jp)}${ic('i-x')}</button>` : '<span class="muted">Elige un JP para filtrar</span>'}</div>
+        <div class="pe-jps">
+          ${porJP.map(({ j, n }) => `
+            <button type="button" class="pe-jpbar${f.jp === j.nombre ? ' is-on' : ''}" data-pe-f="jp:${esc(j.nombre)}" aria-pressed="${f.jp === j.nombre}" ${n ? '' : 'disabled'}>
+              ${avatar(j.nombre, 'av--sm')}
+              <span class="pe-jpbar__nombre">${esc(j.nombre)}</span>
+              <span class="pe-jpbar__track"><span style="width:${n / max * 100}%"></span></span>
+              <strong>${n}</strong>
+            </button>`).join('')}
+        </div>
+      </section>
+
+      <section class="modal__sec">
+        <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-list')}${filas.length} ${filas.length === 1 ? 'proyecto' : 'proyectos'}</h3><span class="muted">Ordenados por situación y días sin movimiento</span></div>
+        ${filas.length ? `
+        <div class="pe-tabla">
+          <table class="table">
+            <thead><tr><th>ID</th><th>Próxima acción</th><th>Estado</th><th>JP</th><th>Sin movimiento</th><th>Situación</th></tr></thead>
+            <tbody>${filas.map(fila).join('')}</tbody>
+          </table>
+        </div>` : `<p class="ficha__vacio">${ic('i-circle-check')}No hay proyectos con estos filtros.</p>`}
+      </section>`;
+  }
+
+  function abrirCarteraEq(filtro) {
+    state.pe = { cat: 'todos', sit: 'todos', jp: '', ...filtro };
+    abrirModal({
+      ruta: `<span>${ic('i-users')}Tu equipo</span><span class="modal__sep" aria-hidden="true">/</span><span>Cartera del equipo</span>`,
+      abrir: '',
+      cabeza: `
+        <div class="ficha__cab">
+          <div class="ficha__id">
+            <h2 class="modal__title" id="modal-title">Proyectos del equipo</h2>
+            <span class="muted">${carteraEquipo().length} proyectos en Cierre Cliente · ${EQUIPO.length} jefes de proyecto</span>
+          </div>
+        </div>`,
+      cuerpo: `<div id="pe-cuerpo" class="pe">${cuerpoCarteraEq()}</div>`,
+      lado: '',
+    });
+  }
+
+  function refrescarCarteraEq(foco) {
+    $('#pe-cuerpo').innerHTML = cuerpoCarteraEq();
+    const b = foco && $(`#pe-cuerpo [data-pe-f="${CSS.escape(foco)}"]`);
+    (b || $('#modal')).focus();
+  }
+
+  /* Movimientos de los últimos 7 días, por día y por JP */
+  function abrirMovimientos() {
+    const dias = ['11', '12', '13', '14', '15', '16', '17'];
+    const porDia = dias.map((_, i) => suma(EQUIPO.map(j => j.mov[i])));
+    const maxDia = Math.max(1, ...porDia);
+    const total = suma(porDia), ant = suma(EQUIPO.map(j => j.movAnt));
+    const tend = Math.round((total - ant) / ant * 100);
+    const filas = EQUIPO.map(j => { const s = situacionJP(j); return { j, mov: s.mov, ant: j.movAnt, t: s.tendencia }; }).sort((a, b) => a.t - b.t);
+    const max = Math.max(...filas.map(x => Math.max(x.mov, x.ant)));
+    abrirModal({
+      ruta: `<span>${ic('i-users')}Tu equipo</span><span class="modal__sep" aria-hidden="true">/</span><span>Movimientos</span>`,
+      abrir: '',
+      cabeza: `
+        <div class="ficha__cab">
+          <div class="ficha__id">
+            <h2 class="modal__title" id="modal-title">Movimientos de los últimos 7 días</h2>
+            <span class="muted">${total} movimientos en GIT y NEXO · <span class="${tend < 0 ? 'c-err' : 'c-ok'}">${tend < 0 ? '' : '+'}${tend} % vs. semana anterior (${ant})</span></span>
+          </div>
+        </div>`,
+      cuerpo: `
+        <section class="modal__sec">
+          <h3 class="ficha__h">${ic('i-bar-chart')}Por día</h3>
+          <div class="mv-dias" role="img" aria-label="${dias.map((d, i) => `${d} de diciembre: ${porDia[i]}`).join(', ')}">
+            ${dias.map((d, i) => `<div class="mv-dia"><strong>${porDia[i]}</strong><span class="mv-dia__barra"><span style="height:${porDia[i] / maxDia * 100}%"></span></span><span class="muted">${d} dic</span></div>`).join('')}
+          </div>
+        </section>
+        <section class="modal__sec">
+          <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-users')}Por jefe de proyecto</h3>
+            <span class="mv-ley"><span><i class="mv-ley__a"></i>Esta semana</span><span><i class="mv-ley__b"></i>Semana anterior</span></span></div>
+          <ul class="mv-jps">
+            ${filas.map(x => `
+              <li><button type="button" class="mv-jp" data-jp="${esc(x.j.nombre)}">
+                ${avatar(x.j.nombre, 'av--sm')}
+                <span class="mv-jp__nombre">${esc(x.j.nombre)}</span>
+                <span class="mv-jp__barras">
+                  <span class="mv-jp__a" style="width:${x.mov / max * 100}%"></span>
+                  <span class="mv-jp__b" style="width:${x.ant / max * 100}%"></span>
+                </span>
+                <span class="mv-jp__n"><strong>${x.mov}</strong> <span class="muted">/ ${x.ant}</span></span>
+                <span class="mv-jp__t ${x.t <= -20 ? 'c-err' : x.t < 0 ? 'c-warn' : 'c-ok'}">${x.t > 0 ? '+' : ''}${x.t} %</span>
+              </button></li>`).join('')}
+          </ul>
+        </section>`,
+      lado: '',
     });
   }
 
@@ -1375,6 +1557,18 @@
     if (t.closest('[data-mostrar-chat]')) { ocultarChat(false); return; }
     const ask = t.closest('[data-ask]');
     if (ask) { preguntar(ask.dataset.ask); return; }
+    const peF = t.closest('[data-pe-f]');
+    if (peF) {
+      const [clave, valor] = peF.dataset.peF.split(/:(.*)/s);
+      state.pe[clave] = clave === 'jp' && state.pe.jp === valor ? '' : valor;
+      refrescarCarteraEq(peF.dataset.peF);
+      return;
+    }
+    const peA = t.closest('[data-pe-abrir]');
+    if (peA) { const v = peA.dataset.peAbrir; abrirCarteraEq(v === 'todos' ? {} : { sit: v }); return; }
+    const peC = t.closest('[data-pe-cat]');
+    if (peC) { abrirCarteraEq({ cat: peC.dataset.peCat }); return; }
+    if (t.closest('[data-movimientos]')) { abrirMovimientos(); return; }
     const jp = t.closest('[data-jp]');
     if (jp) { abrirJP(jp.dataset.jp); return; }
     const irCont = t.closest('[data-ir-cont]');

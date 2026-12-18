@@ -159,7 +159,7 @@ const PROYECTOS = [
         accion: 'Mantener el seguimiento y reiterar la solicitud según el plazo establecido.',
       },
     },
-    kanban: { accion: 'Gestionar firmas', motivo: 'Acta generada por TIGO', facturable: true },
+    kanban: { col: 'habilitado', accion: 'Gestionar firmas', motivo: 'Acta generada por TIGO', facturable: true },
   },
 
   /* ---- Consistente: TIGO tiene la HEM y el JP hace seguimiento ---- */
@@ -206,7 +206,7 @@ const PROYECTOS = [
         accion: 'Sin acciones pendientes en este documento.',
       },
     },
-    kanban: { accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
+    kanban: { col: 'espera', accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
   },
 
   /* ---- Revisión manual: falta información para decidir ---- */
@@ -276,7 +276,7 @@ const PROYECTOS = [
       oc: Object.assign({}, DOC_OC_OK, { analisis: 'La nueva OC (13/12) coincide con los Datos PEP en todos los campos. La diferencia de monto de la versión anterior fue corregida.', accion: 'Solicitar a TIGO la generación del acta.' }),
       cf: DOC_CF_NA, correo: DOC_CORREO_NA,
     },
-    kanban: { accion: 'Solicitar acta', motivo: 'Nueva OC validada', facturable: true },
+    kanban: { col: 'habilitado', accion: 'Solicitar acta', motivo: 'Nueva OC validada', facturable: true },
   },
 
   /* ---- Gestión incompleta: responsable correcto, pero con plazo vencido ---- */
@@ -307,7 +307,7 @@ const PROYECTOS = [
       { fecha: '09 dic', autor: 'JP', texto: 'Quiebre actualizado a "Enviar a monitoreo".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Enviar a monitoreo', motivo: 'Plazo vencido hace 2 días' },
+    kanban: { col: 'habilitado', accion: 'Enviar a monitoreo', motivo: 'Plazo vencido hace 2 días' },
   },
 
   /* ---- Consistente: CF corregido a medias, sigue en TIGO/AM ---- */
@@ -354,7 +354,7 @@ const PROYECTOS = [
       },
       correo: DOC_CORREO_NA,
     },
-    kanban: { accion: 'Modificar CF', motivo: 'Corrección parcial del AM' },
+    kanban: { col: 'espera', accion: 'Modificar CF', motivo: 'Corrección parcial del AM' },
   },
 
   /* ---- Oportunidad de cierre: sin bloqueos, el JP no lo ha cerrado ---- */
@@ -387,7 +387,7 @@ const PROYECTOS = [
       { fecha: '01 dic', autor: 'JP', texto: 'Quiebre actualizado a "Cierre cliente".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
+    kanban: { col: 'cierre', accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
   },
 
   /* ---- Inconsistente al revés: el JP se asigna algo que ya tiene TIGO ---- */
@@ -419,7 +419,7 @@ const PROYECTOS = [
       { fecha: '02 dic', autor: 'JP', texto: 'Quiebre actualizado a "Adjuntar evidencia".', fuente: 'NEXO' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Validar acta firmada', motivo: 'Tarea abierta en TIGO' },
+    kanban: { col: 'espera', accion: 'Validar acta firmada', motivo: 'Tarea abierta en TIGO' },
   },
 
   /* ============ Cartera de Camila Rojas (JP del copiloto) ============ */
@@ -478,7 +478,7 @@ const PROYECTOS = [
         accion: 'Reiterar la solicitud a TIGO.',
       },
     },
-    kanban: { accion: 'OC pendiente', motivo: 'Corrección solicitada' },
+    kanban: { col: 'espera', accion: 'OC pendiente', motivo: 'Corrección solicitada' },
   },
   {
     id: 'CHI-00216', jp: 'Camila Rojas', cliente: 'Farmacias Central',
@@ -507,7 +507,7 @@ const PROYECTOS = [
       { fecha: '26 nov', autor: 'TIGO', texto: 'Tarea HEM creada.', fuente: 'GIT' },
     ],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
+    kanban: { col: 'espera', accion: 'HEM en proceso', motivo: 'Tarea abierta en TIGO' },
   },
   {
     id: 'CHI-00324', jp: 'Camila Rojas', cliente: 'Supermercados Lago',
@@ -533,7 +533,7 @@ const PROYECTOS = [
     reglas: ['MON-01 · Plazo de monitoreo'],
     cambios: [{ fecha: '12 dic', autor: 'JP', texto: 'Acta de recepción adjunta.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Enviar a monitoreo', motivo: 'Acta disponible · vence hoy' },
+    kanban: { col: 'habilitado', accion: 'Enviar a monitoreo', motivo: 'Acta disponible · vence hoy' },
   },
   {
     id: 'CHI-00412', jp: 'Camila Rojas', cliente: 'Colegio San Andrés',
@@ -576,7 +576,7 @@ const PROYECTOS = [
       },
       correo: DOC_CORREO_NA,
     },
-    kanban: { accion: 'Revisar CF', motivo: 'Nueva versión del CF', facturable: true },
+    kanban: { col: 'habilitado', accion: 'Revisar CF', motivo: 'Nueva versión del CF', facturable: true },
   },
   {
     id: 'CHI-00511', jp: 'Camila Rojas', cliente: 'Inmobiliaria Costanera',
@@ -616,7 +616,7 @@ const PROYECTOS = [
         accion: 'Mantener el seguimiento y reiterar la solicitud.',
       },
     },
-    kanban: { accion: 'Modificar CF', motivo: 'Pendiente AM · 7 días' },
+    kanban: { col: 'espera', accion: 'Modificar CF', motivo: 'Pendiente AM · 7 días' },
   },
   {
     id: 'CHI-00652', jp: 'Camila Rojas', cliente: 'Logística Puerto Sur',
@@ -641,7 +641,7 @@ const PROYECTOS = [
     reglas: ['PRV-02 · OC vs. PEP'],
     cambios: [{ fecha: '16 dic', autor: 'TIGO', texto: 'OC corregida cargada.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Solicitar acta', motivo: 'OC corregida y validada', facturable: true },
+    kanban: { col: 'habilitado', accion: 'Solicitar acta', motivo: 'OC corregida y validada', facturable: true },
   },
   {
     id: 'CHI-00231', jp: 'Camila Rojas', cliente: 'Clínica Santa Elena',
@@ -666,7 +666,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '15 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
+    kanban: { col: 'cierre', accion: 'Gestionar término', motivo: 'Sin bloqueos detectados' },
   },
   {
     id: 'CHI-00234', jp: 'Camila Rojas', cliente: 'Banco Regional',
@@ -691,7 +691,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '13 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Adjuntar evidencia', motivo: 'Flujos finalizados' },
+    kanban: { col: 'cierre', accion: 'Adjuntar evidencia', motivo: 'Flujos finalizados' },
   },
   {
     id: 'CHI-00236', jp: 'Camila Rojas', cliente: 'Municipalidad de Lirquén',
@@ -716,7 +716,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '14 dic', autor: 'TIGO', texto: 'Monitoreo aprobado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Paso a producción', motivo: 'Correo pendiente' },
+    kanban: { col: 'cierre', accion: 'Paso a producción', motivo: 'Correo pendiente' },
   },
   {
     id: 'CHI-00245', jp: 'Camila Rojas', cliente: 'Viña Los Maitenes',
@@ -741,7 +741,7 @@ const PROYECTOS = [
     reglas: ['CIE-01 · Condiciones de cierre'],
     cambios: [{ fecha: '16 dic', autor: 'JP', texto: 'Correo de paso a producción enviado.', fuente: 'GIT' }],
     docs: { oc: DOC_OC_OK, cf: DOC_CF_NA, correo: DOC_CORREO_NA },
-    kanban: { accion: 'Cerrar en NEXO', motivo: 'Documentación completa' },
+    kanban: { col: 'cierre', accion: 'Cerrar en NEXO', motivo: 'Documentación completa' },
   },
 ];
 
