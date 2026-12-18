@@ -46,7 +46,7 @@
      2. Estado y navegación
      ------------------------------------------------------------------------ */
   const state = {
-    pe: { cat: 'todos', sit: 'todos', jp: '' },
+    pe: { cat: 'todos', sit: 'todos' },
     rol: store.get('nexoai-rol', 'jp') === 'supervisor' ? 'supervisor' : 'jp',
     origen: null,                                  // vista desde la que se abrió un proyecto
     auditor: { filtro: 'todos', jp: '', q: '' },
@@ -1149,14 +1149,11 @@
     const todo = carteraEquipo();
     const porSit = todo.filter(x => f.sit === 'todos' || x.situacion === f.sit);
     const porCat = todo.filter(x => f.cat === 'todos' || x.cat === f.cat);
-    const filas = porSit.filter(x => (f.cat === 'todos' || x.cat === f.cat) && (!f.jp || x.jp === f.jp))
+    const filas = porSit.filter(x => f.cat === 'todos' || x.cat === f.cat)
       .sort((a, b) => ORDEN_SIT[a.situacion] - ORDEN_SIT[b.situacion] || b.dias - a.dias || a.id.localeCompare(b.id));
-    const sinJP = porSit.filter(x => f.cat === 'todos' || x.cat === f.cat);
-    const porJP = EQUIPO.map(j => ({ j, n: sinJP.filter(x => x.jp === j.nombre).length })).sort((a, b) => b.n - a.n);
-    const max = Math.max(1, ...porJP.map(x => x.n));
     const mixDe = t => MIX_EQUIPO.find(m => m.tono === t);
-    const segCat = (id, label, n, dot) => `<button type="button" data-pe-f="cat:${id}" aria-pressed="${f.cat === id}">${dot ? `<span class="mix__dot mix__seg--${id}" aria-hidden="true"></span>` : ''}${label} <span class="seg__n">${n}</span></button>`;
-    const segSit = (id, n) => `<button type="button" data-pe-f="sit:${id}" aria-pressed="${f.sit === id}">${SIT_EQ[id].label} <span class="seg__n">${n}</span></button>`;
+    const segCat = (id, label, n, dot) => `<button type="button" class="pe-chip" data-pe-f="cat:${id}" aria-pressed="${f.cat === id}">${dot ? `<span class="mix__dot mix__seg--${id}" aria-hidden="true"></span>` : ''}${label}<span class="pe-chip__n">${n}</span></button>`;
+    const segSit = (id, n) => `<button type="button" class="pe-tab" data-pe-f="sit:${id}" aria-pressed="${f.sit === id}">${SIT_EQ[id].label}<span class="pe-tab__n pe-tab__n--${id}">${n}</span></button>`;
     const fila = x => {
       const sit = SIT_EQ[x.situacion];
       const m = mixDe(x.cat);
@@ -1172,27 +1169,15 @@
     };
     return `
       <div class="pe-filtros">
-        <div class="seg seg--wrap" role="group" aria-label="Estado">
+        <div class="pe-tabs" role="group" aria-label="Situación respecto del SLA">
+          ${['todos', 'vencido', 'riesgo', 'plazo'].map(id => segSit(id, id === 'todos' ? porCat.length : porCat.filter(x => x.situacion === id).length)).join('')}
+        </div>
+        <div class="pe-chips" role="group" aria-labelledby="pe-chips-l">
+          <span class="pe-chips__l" id="pe-chips-l">Estado</span>
           ${segCat('todos', 'Todos', porSit.length, false)}
           ${MIX_EQUIPO.map(m => segCat(m.tono, esc(m.label), porSit.filter(x => x.cat === m.tono).length, true)).join('')}
         </div>
-        <div class="seg" role="group" aria-label="Situación respecto del SLA">
-          ${['todos', 'vencido', 'riesgo', 'plazo'].map(id => segSit(id, id === 'todos' ? porCat.length : porCat.filter(x => x.situacion === id).length)).join('')}
-        </div>
       </div>
-
-      <section class="modal__sec">
-        <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-users')}Por jefe de proyecto</h3>${f.jp ? `<button type="button" class="chip chip--plain" data-pe-f="jp:">${esc(f.jp)}${ic('i-x')}</button>` : '<span class="muted">Elige un JP para filtrar</span>'}</div>
-        <div class="pe-jps">
-          ${porJP.map(({ j, n }) => `
-            <button type="button" class="pe-jpbar${f.jp === j.nombre ? ' is-on' : ''}" data-pe-f="jp:${esc(j.nombre)}" aria-pressed="${f.jp === j.nombre}" ${n ? '' : 'disabled'}>
-              ${avatar(j.nombre, 'av--sm')}
-              <span class="pe-jpbar__nombre">${esc(j.nombre)}</span>
-              <span class="pe-jpbar__track"><span style="width:${n / max * 100}%"></span></span>
-              <strong>${n}</strong>
-            </button>`).join('')}
-        </div>
-      </section>
 
       <section class="modal__sec">
         <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-list')}${filas.length} ${filas.length === 1 ? 'proyecto' : 'proyectos'}</h3><span class="muted">Ordenados por situación y días sin movimiento</span></div>
@@ -1207,7 +1192,7 @@
   }
 
   function abrirCarteraEq(filtro) {
-    state.pe = { cat: 'todos', sit: 'todos', jp: '', ...filtro };
+    state.pe = { cat: 'todos', sit: 'todos', ...filtro };
     abrirModal({
       ruta: `<span>${ic('i-users')}Tu equipo</span><span class="modal__sep" aria-hidden="true">/</span><span>Cartera del equipo</span>`,
       abrir: '',
@@ -1560,7 +1545,7 @@
     const peF = t.closest('[data-pe-f]');
     if (peF) {
       const [clave, valor] = peF.dataset.peF.split(/:(.*)/s);
-      state.pe[clave] = clave === 'jp' && state.pe.jp === valor ? '' : valor;
+      state.pe[clave] = valor;
       refrescarCarteraEq(peF.dataset.peF);
       return;
     }

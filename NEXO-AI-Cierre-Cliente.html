@@ -1179,18 +1179,25 @@ button.slist__row:hover strong { color: var(--text-brand); }
 
 /* Detalle de la cartera del equipo */
 .pe { display: flex; flex-direction: column; gap: var(--space-6); }
-.pe-filtros { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.pe-filtros { display: flex; flex-direction: column; gap: var(--space-4); }
+/* Situación: pestañas con subrayado */
+.pe-tabs { display: flex; gap: var(--space-6); border-bottom: 1px solid var(--border-default); }
+.pe-tab { display: inline-flex; align-items: center; gap: var(--space-2); margin-bottom: -1px; padding: var(--space-2) 0 var(--space-3); border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary); font: inherit; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.pe-tab:hover { color: var(--text-primary); }
+.pe-tab[aria-pressed="true"] { color: var(--text-primary); border-bottom-color: var(--interactive-primary); }
+.pe-tab__n { min-width: 24px; padding: 0 var(--space-2); border-radius: var(--radius-pill); line-height: 22px; text-align: center; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; background: var(--background-tertiary); color: var(--text-secondary); }
+.pe-tab__n--vencido { background: var(--background-error); color: var(--text-error); }
+.pe-tab__n--riesgo { background: var(--background-warning); color: var(--text-warning); }
+/* Estado: chips con borde */
+.pe-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pe-chips__l { margin-right: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+.pe-chip { display: inline-flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: var(--background-primary); color: var(--text-secondary); font: inherit; font-size: var(--font-size-sm); cursor: pointer; }
+.pe-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.pe-chip[aria-pressed="true"] { border-color: var(--text-primary); background: var(--background-secondary); color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+.pe-chip__n { font-variant-numeric: tabular-nums; color: var(--text-tertiary); }
+.pe-chip[aria-pressed="true"] .pe-chip__n { color: var(--text-primary); }
 .seg--wrap { flex-wrap: wrap; }
 .seg button .mix__dot { display: inline-block; margin-right: var(--space-1); vertical-align: -1px; }
-.pe-jps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-6); }
-.pe-jpbar { display: grid; grid-template-columns: 28px 120px 1fr 28px; align-items: center; gap: var(--space-3); padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.pe-jpbar:hover:not(:disabled) { background: var(--background-secondary); }
-.pe-jpbar.is-on { background: var(--background-tertiary); box-shadow: inset 0 0 0 1px var(--border-brand); }
-.pe-jpbar:disabled { cursor: default; opacity: .5; }
-.pe-jpbar__nombre { font-size: var(--font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pe-jpbar__track { height: 8px; border-radius: var(--radius-pill); background: var(--neutral-200); overflow: hidden; }
-.pe-jpbar__track span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--interactive-primary); }
-.pe-jpbar strong { text-align: right; font-variant-numeric: tabular-nums; }
 .pe-tabla { border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; }
 .pe-tabla .table td { height: 52px; }
 .pe-estado { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; font-size: var(--font-size-sm); }
@@ -1223,7 +1230,6 @@ button.slist__row:hover strong { color: var(--text-brand); }
 .mv-jp__t { text-align: right; font-weight: var(--font-weight-bold); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 900px) {
-  .pe-jps { grid-template-columns: minmax(0, 1fr); }
   .pe-tabla { overflow-x: auto; }
   .mv-jp { grid-template-columns: 28px 1fr 64px 48px; }
   .mv-jp__barras { display: none; }
@@ -2513,7 +2519,7 @@ const COPILOTO_SUP = [
      2. Estado y navegación
      ------------------------------------------------------------------------ */
   const state = {
-    pe: { cat: 'todos', sit: 'todos', jp: '' },
+    pe: { cat: 'todos', sit: 'todos' },
     rol: store.get('nexoai-rol', 'jp') === 'supervisor' ? 'supervisor' : 'jp',
     origen: null,                                  // vista desde la que se abrió un proyecto
     auditor: { filtro: 'todos', jp: '', q: '' },
@@ -3616,14 +3622,11 @@ const COPILOTO_SUP = [
     const todo = carteraEquipo();
     const porSit = todo.filter(x => f.sit === 'todos' || x.situacion === f.sit);
     const porCat = todo.filter(x => f.cat === 'todos' || x.cat === f.cat);
-    const filas = porSit.filter(x => (f.cat === 'todos' || x.cat === f.cat) && (!f.jp || x.jp === f.jp))
+    const filas = porSit.filter(x => f.cat === 'todos' || x.cat === f.cat)
       .sort((a, b) => ORDEN_SIT[a.situacion] - ORDEN_SIT[b.situacion] || b.dias - a.dias || a.id.localeCompare(b.id));
-    const sinJP = porSit.filter(x => f.cat === 'todos' || x.cat === f.cat);
-    const porJP = EQUIPO.map(j => ({ j, n: sinJP.filter(x => x.jp === j.nombre).length })).sort((a, b) => b.n - a.n);
-    const max = Math.max(1, ...porJP.map(x => x.n));
     const mixDe = t => MIX_EQUIPO.find(m => m.tono === t);
-    const segCat = (id, label, n, dot) => `<button type="button" data-pe-f="cat:${id}" aria-pressed="${f.cat === id}">${dot ? `<span class="mix__dot mix__seg--${id}" aria-hidden="true"></span>` : ''}${label} <span class="seg__n">${n}</span></button>`;
-    const segSit = (id, n) => `<button type="button" data-pe-f="sit:${id}" aria-pressed="${f.sit === id}">${SIT_EQ[id].label} <span class="seg__n">${n}</span></button>`;
+    const segCat = (id, label, n, dot) => `<button type="button" class="pe-chip" data-pe-f="cat:${id}" aria-pressed="${f.cat === id}">${dot ? `<span class="mix__dot mix__seg--${id}" aria-hidden="true"></span>` : ''}${label}<span class="pe-chip__n">${n}</span></button>`;
+    const segSit = (id, n) => `<button type="button" class="pe-tab" data-pe-f="sit:${id}" aria-pressed="${f.sit === id}">${SIT_EQ[id].label}<span class="pe-tab__n pe-tab__n--${id}">${n}</span></button>`;
     const fila = x => {
       const sit = SIT_EQ[x.situacion];
       const m = mixDe(x.cat);
@@ -3639,27 +3642,15 @@ const COPILOTO_SUP = [
     };
     return `
       <div class="pe-filtros">
-        <div class="seg seg--wrap" role="group" aria-label="Estado">
+        <div class="pe-tabs" role="group" aria-label="Situación respecto del SLA">
+          ${['todos', 'vencido', 'riesgo', 'plazo'].map(id => segSit(id, id === 'todos' ? porCat.length : porCat.filter(x => x.situacion === id).length)).join('')}
+        </div>
+        <div class="pe-chips" role="group" aria-labelledby="pe-chips-l">
+          <span class="pe-chips__l" id="pe-chips-l">Estado</span>
           ${segCat('todos', 'Todos', porSit.length, false)}
           ${MIX_EQUIPO.map(m => segCat(m.tono, esc(m.label), porSit.filter(x => x.cat === m.tono).length, true)).join('')}
         </div>
-        <div class="seg" role="group" aria-label="Situación respecto del SLA">
-          ${['todos', 'vencido', 'riesgo', 'plazo'].map(id => segSit(id, id === 'todos' ? porCat.length : porCat.filter(x => x.situacion === id).length)).join('')}
-        </div>
       </div>
-
-      <section class="modal__sec">
-        <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-users')}Por jefe de proyecto</h3>${f.jp ? `<button type="button" class="chip chip--plain" data-pe-f="jp:">${esc(f.jp)}${ic('i-x')}</button>` : '<span class="muted">Elige un JP para filtrar</span>'}</div>
-        <div class="pe-jps">
-          ${porJP.map(({ j, n }) => `
-            <button type="button" class="pe-jpbar${f.jp === j.nombre ? ' is-on' : ''}" data-pe-f="jp:${esc(j.nombre)}" aria-pressed="${f.jp === j.nombre}" ${n ? '' : 'disabled'}>
-              ${avatar(j.nombre, 'av--sm')}
-              <span class="pe-jpbar__nombre">${esc(j.nombre)}</span>
-              <span class="pe-jpbar__track"><span style="width:${n / max * 100}%"></span></span>
-              <strong>${n}</strong>
-            </button>`).join('')}
-        </div>
-      </section>
 
       <section class="modal__sec">
         <div class="modal__sec-head"><h3 class="ficha__h">${ic('i-list')}${filas.length} ${filas.length === 1 ? 'proyecto' : 'proyectos'}</h3><span class="muted">Ordenados por situación y días sin movimiento</span></div>
@@ -3674,7 +3665,7 @@ const COPILOTO_SUP = [
   }
 
   function abrirCarteraEq(filtro) {
-    state.pe = { cat: 'todos', sit: 'todos', jp: '', ...filtro };
+    state.pe = { cat: 'todos', sit: 'todos', ...filtro };
     abrirModal({
       ruta: `<span>${ic('i-users')}Tu equipo</span><span class="modal__sep" aria-hidden="true">/</span><span>Cartera del equipo</span>`,
       abrir: '',
@@ -4027,7 +4018,7 @@ const COPILOTO_SUP = [
     const peF = t.closest('[data-pe-f]');
     if (peF) {
       const [clave, valor] = peF.dataset.peF.split(/:(.*)/s);
-      state.pe[clave] = clave === 'jp' && state.pe.jp === valor ? '' : valor;
+      state.pe[clave] = valor;
       refrescarCarteraEq(peF.dataset.peF);
       return;
     }

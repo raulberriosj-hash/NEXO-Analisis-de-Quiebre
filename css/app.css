@@ -954,18 +954,25 @@ button.slist__row:hover strong { color: var(--text-brand); }
 
 /* Detalle de la cartera del equipo */
 .pe { display: flex; flex-direction: column; gap: var(--space-6); }
-.pe-filtros { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.pe-filtros { display: flex; flex-direction: column; gap: var(--space-4); }
+/* Situación: pestañas con subrayado */
+.pe-tabs { display: flex; gap: var(--space-6); border-bottom: 1px solid var(--border-default); }
+.pe-tab { display: inline-flex; align-items: center; gap: var(--space-2); margin-bottom: -1px; padding: var(--space-2) 0 var(--space-3); border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary); font: inherit; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.pe-tab:hover { color: var(--text-primary); }
+.pe-tab[aria-pressed="true"] { color: var(--text-primary); border-bottom-color: var(--interactive-primary); }
+.pe-tab__n { min-width: 24px; padding: 0 var(--space-2); border-radius: var(--radius-pill); line-height: 22px; text-align: center; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; background: var(--background-tertiary); color: var(--text-secondary); }
+.pe-tab__n--vencido { background: var(--background-error); color: var(--text-error); }
+.pe-tab__n--riesgo { background: var(--background-warning); color: var(--text-warning); }
+/* Estado: chips con borde */
+.pe-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pe-chips__l { margin-right: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+.pe-chip { display: inline-flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: var(--background-primary); color: var(--text-secondary); font: inherit; font-size: var(--font-size-sm); cursor: pointer; }
+.pe-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.pe-chip[aria-pressed="true"] { border-color: var(--text-primary); background: var(--background-secondary); color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+.pe-chip__n { font-variant-numeric: tabular-nums; color: var(--text-tertiary); }
+.pe-chip[aria-pressed="true"] .pe-chip__n { color: var(--text-primary); }
 .seg--wrap { flex-wrap: wrap; }
 .seg button .mix__dot { display: inline-block; margin-right: var(--space-1); vertical-align: -1px; }
-.pe-jps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-6); }
-.pe-jpbar { display: grid; grid-template-columns: 28px 120px 1fr 28px; align-items: center; gap: var(--space-3); padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.pe-jpbar:hover:not(:disabled) { background: var(--background-secondary); }
-.pe-jpbar.is-on { background: var(--background-tertiary); box-shadow: inset 0 0 0 1px var(--border-brand); }
-.pe-jpbar:disabled { cursor: default; opacity: .5; }
-.pe-jpbar__nombre { font-size: var(--font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pe-jpbar__track { height: 8px; border-radius: var(--radius-pill); background: var(--neutral-200); overflow: hidden; }
-.pe-jpbar__track span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--interactive-primary); }
-.pe-jpbar strong { text-align: right; font-variant-numeric: tabular-nums; }
 .pe-tabla { border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; }
 .pe-tabla .table td { height: 52px; }
 .pe-estado { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; font-size: var(--font-size-sm); }
@@ -998,7 +1005,6 @@ button.slist__row:hover strong { color: var(--text-brand); }
 .mv-jp__t { text-align: right; font-weight: var(--font-weight-bold); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 900px) {
-  .pe-jps { grid-template-columns: minmax(0, 1fr); }
   .pe-tabla { overflow-x: auto; }
   .mv-jp { grid-template-columns: 28px 1fr 64px 48px; }
   .mv-jp__barras { display: none; }
