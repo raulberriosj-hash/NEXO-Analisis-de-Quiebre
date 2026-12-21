@@ -814,6 +814,65 @@ const HOME_JP = {
 };
 
 /* Borradores del asistente de escalamiento */
+/* --------------------------------------------------------------------------
+   Mantenedor del quiebre en GIT
+   Opciones tomadas de "Planilla JP Local_v4.xlsx" (hoja Opciones). El lado
+   (TIGO o Inelcom) de cada responsabilidad es una propuesta para el
+   prototipo: ajustarlo cuando el negocio lo confirme. % de avance e
+   "Informa a cliente" no vienen en la planilla: sus opciones son de ejemplo.
+   -------------------------------------------------------------------------- */
+const QUIEBRE_GIT = {
+  avance: [
+    '10% - Inicio y análisis', '25% - Ingeniería y diseño', '40% - Compras y logística',
+    '60% - Instalación', '75% - Pruebas y habilitación', '90% - Cierre cliente', '100% - Cierre de proyecto',
+  ],
+  termometro: ['Tranquilo', 'Molesto', 'Enojado'],
+  responsabilidades: [
+    { nombre: 'Gestión de Proyecto', lado: 'Inelcom', causas: ['Proceso Inicio y Análisis de proyecto', 'Regularización Rechazo Monitoreo', 'Regularización Rechazo Provisión/Facturación', 'Envío a Monitoreo', 'Pendiente Memoria Técnica', 'En proceso de Cierre de Proyecto', 'Otros'] },
+    { nombre: 'Paso a Operaciones', lado: 'Inelcom', causas: ['Pendiente aprobación documentación', 'Pendiente formalización de Paso a Operaciones', 'Otros'] },
+    { nombre: 'Asesor de acreditación', lado: 'Inelcom', causas: ['En proceso de recopilación de documentación', 'Pendiente formalización EECC asignadas', 'Pendiente aprobación de Documentación por Cliente', 'Pendiente Carpeta de Arranque', 'Pendiente Charlas de Inducción', 'Pendiente entrega pases de trabajo', 'Pendiente asignación Personal Acreditación', 'Pendiente carga de documentos en Plataforma', 'Otros'] },
+    { nombre: 'Especialistas', lado: 'Inelcom', causas: ['Pendiente Entrega PDT', 'Pendiente Entrega Informe de Pruebas', 'Pendiente Asignación Especialista', 'Pendiente confirmación ventana de habilitación', 'Pendiente configuración servicios', 'Pendiente Validación Servicios', 'Pendiente de Cierre de Tareas (GIT)', 'Otros'] },
+    { nombre: 'Preventa Diseño', lado: 'Inelcom', causas: ['Pendiente rediseño de solución', 'Pendiente Kick Off Interno', 'Pendiente entrega Modelo de Servicios', 'Pendiente Aprobación Envío CC', 'Otros'] },
+    { nombre: 'Ejecutado', lado: 'Inelcom', causas: ['Provisionado', 'Facturado'] },
+    { nombre: 'Terminado', lado: 'Inelcom', causas: ['Terminado en Q e I+R'] },
+    { nombre: 'Comercial Cliente', lado: 'TIGO', causas: ['Pendiente Modificación Concepto facturable', 'Pendiente reunión comercial - cliente', 'Pendiente Avance CC', 'Pendiente documentación Portabilidad', 'Pendiente primer contacto con cliente', 'Pendiente entrega contacto técnico cliente', 'Pendiente validación condiciones Clima/Energía/Rack en sitio Cliente', 'Pendiente permisos de ingreso a sitio Cliente', 'Pendiente validación servicios por parte cliente', 'Cliente detiene proyecto (Freezing)', 'Pendiente firma Acta de Cierre', 'Pendiente OC/HES por parte Cliente', 'Pendiente firma de Contrato', 'Pendiente Activación Planes de Minutos', 'Otros'] },
+    { nombre: 'Facturación', lado: 'TIGO', causas: ['Pendiente Provisión/Facturación', 'Regularización Rechazo Facturación', 'Facturación Parcial', 'Facturación Anticipada'] },
+    { nombre: 'Proveedores', lado: 'TIGO', causas: ['Pendiente Asignación JP Proveedor', 'Pendiente entrega servicios/equipos', 'Otros'] },
+    { nombre: 'Mesa de Compras', lado: 'TIGO', causas: ['Proveedor sin contrato', 'En proceso de adjudicación', 'Proveedor no adjudicado', 'Otros'] },
+    { nombre: 'Compras Equipos', lado: 'TIGO', causas: ['Falta de Equipos', 'Llegada de Equipos', 'Pendiente Disponibilización Equipos', 'Pendiente Despacho Equipos'] },
+    { nombre: 'Analistas', lado: 'TIGO', causas: ['Creación de Flujos @tiempo', 'Proceso OC a Proveedores'] },
+    { nombre: 'Mayorista', lado: 'TIGO', causas: ['Pendiente OC a Mayorista', 'Pendiente Asignación JP Mayorista', 'Pendiente entrega feedback servicios', 'Pendiente asignación Especialista', 'Otros'] },
+    { nombre: 'RED', lado: 'TIGO', causas: ['Pendiente Asignación IP', 'Pendiente envío nóminas', 'Pendiente Ingeniería de Detalles', 'Pendiente PEXT', 'Pendiente entrega de Recursos Tx', 'Pendiente FEN', 'Pendiente Acreditación', 'Pendiente envío evidencias de instalación', 'Aprobación de Sobrecostos', 'Permisos MOP/Serviu/Municipales', 'Cambio Topología (GPON/P2P)', 'Pendiente Cierre Tarea GIT (Tarea de IP)', 'Pendiente avance flujo @ Siptrunk', 'Agendado - En instalaciones'] },
+    { nombre: 'TTECH', lado: 'TIGO', causas: ['Pendiente asignación JP TCCT', 'Pendiente Asignación Especialistas TCCT', 'Pendiente llegada equipamiento TCCT', 'Pendiente PAP SOC/CLOUD', 'Pendiente Envío Licencias', 'Otros'] },
+    { nombre: 'Jefe de Producto', lado: 'TIGO', causas: ['Contrato sin $', 'Contrato Vencido'] },
+    { nombre: 'Cancelación', lado: 'TIGO', causas: ['Pendiente aprobación de A.M.', 'En proceso de Logística Inversa', 'Definición traspaso costos a cliente', 'Pendiente aprobación de CC', 'Otros'] },
+  ],
+  /* Próxima ejecución de la automatización que carga los quiebres en GIT */
+  ejecucion: { ultima: '14:00', proxima: '15:00' },
+};
+
+/* Cómo se traduce cada quiebre del prototipo a responsabilidad y tipo de causa de GIT */
+const QUIEBRE_MAPA = {
+  'Solicitar acta proveedor': ['Proveedores', 'Otros'],
+  'Gestionar firmas': ['Gestión de Proyecto', 'Otros'],
+  'HEM en proceso': ['Facturación', 'Pendiente Provisión/Facturación'],
+  'OC pendiente': ['Comercial Cliente', 'Pendiente OC/HES por parte Cliente'],
+  'Generar acta': ['Gestión de Proyecto', 'Otros'],
+  'Enviar a monitoreo': ['Gestión de Proyecto', 'Envío a Monitoreo'],
+  'Modificar CF': ['Comercial Cliente', 'Pendiente Modificación Concepto facturable'],
+  'Cierre cliente': ['Comercial Cliente', 'Pendiente firma Acta de Cierre'],
+  'Por validar cierre': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+  'Adjuntar evidencia': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+  'Validar acta firmada': ['Comercial Cliente', 'Pendiente validación servicios por parte cliente'],
+  'Revisar CF': ['Gestión de Proyecto', 'Regularización Rechazo Provisión/Facturación'],
+  'Solicitar acta': ['Gestión de Proyecto', 'Otros'],
+  'Adjuntar evidencia final': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+  'Paso a producción': ['Paso a Operaciones', 'Pendiente formalización de Paso a Operaciones'],
+  'Cerrar en NEXO': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+};
+
+const CONTACTOS_CLIENTE = ['Patricia Muñoz', 'Rodrigo Saavedra', 'Carolina Díaz', 'Felipe Araya', 'Javiera Contreras', 'Andrés Vergara', 'Marcela Rivas', 'Tomás Fuentealba', 'Daniela Paredes'];
+
 const CORREOS = {
   'CHI-00511': {
     tema: 'Modificación de CF', destinatario: 'AM responsable', ultimo: 'Hace 7 días',

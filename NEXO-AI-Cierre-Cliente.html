@@ -592,7 +592,6 @@ textarea.input { height: auto; min-height: 64px; padding: var(--space-2) var(--s
 .ai-pop dl { margin: 0; display: grid; gap: var(--space-2); }
 .ai-pop dt { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
 .ai-pop dd { margin: 0; }
-.ai-pop__note { padding-top: var(--space-3); border-top: 1px solid var(--border-default); font-size: var(--font-size-xs); color: var(--text-secondary); }
 
 /* Aviso concreto junto a la acción (no un descargo al pie) */
 .caveat { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--font-size-xs); line-height: 1.33; color: var(--text-secondary); }
@@ -1235,6 +1234,177 @@ button.slist__row:hover strong { color: var(--text-brand); }
   .mv-jp__barras { display: none; }
 }
 .dias { white-space: nowrap; }
+.modal__ver { width: 100%; justify-content: center; }
+
+/* --------------------------------------------------------------------------
+   Mantenedor del quiebre en GIT
+   -------------------------------------------------------------------------- */
+.qg { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--background-primary); }
+.qg__body { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); }
+.qg__head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); cursor: pointer; list-style: none; }
+.qg__head::-webkit-details-marker { display: none; }
+.qg__head:hover { background: var(--background-secondary); }
+.qg__head:focus-visible { outline: 2px solid var(--interactive-primary); outline-offset: -2px; }
+.qg__head > .ic { flex: none; width: 18px; height: 18px; color: var(--icon-secondary); transition: transform .15s; }
+.qg[open] > .qg__head { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.qg[open] > .qg__head > .ic { transform: rotate(90deg); }
+.qg__tit { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-half); }
+.qg__resumen { font-size: var(--font-size-sm); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qg__badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-pill); line-height: 24px; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); background: var(--ai-bg); color: var(--ai); white-space: nowrap; }
+.qg__badge[hidden] { display: none; }
+.qg__badge .ic { width: 12px; height: 12px; }
+.qg[open] .qg__body { padding-top: var(--space-4); border-top: 1px solid var(--border-default); border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--neutral-50); }
+.qg__estado { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-pill); line-height: 26px; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); white-space: nowrap; }
+.qg__dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.qg__estado--cargado .qg__dot { background: #6d5bd0; }
+.qg__estado--pendiente .qg__dot { background: var(--warning-500); }
+.qg__estado--borrador .qg__dot { background: var(--interactive-primary); }
+.qg__banner:empty { display: none; }
+.qg__ai { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--ai-line); border-left: 4px solid var(--ai); border-radius: var(--radius-md); background: var(--ai-bg); }
+.qg__ai > .ic { flex: none; width: 20px; height: 20px; color: var(--ai); }
+.qg__ai-txt { flex: 1; display: flex; flex-direction: column; gap: var(--space-half); min-width: 0; font-size: var(--font-size-sm); }
+.qg__ai-txt strong { color: var(--ai); }
+.qg__ai-txt span { color: var(--text-secondary); }
+.qg__nota { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--text-secondary); }
+.qg__nota .ic { width: 16px; height: 16px; flex: none; color: var(--text-success); }
+.qg__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+.qg__grid--3 { grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1fr); }
+.qg__full { grid-column: 1 / -1; }
+.qg__ancho { grid-column: 1 / 2; }
+.qg__campo > label, .qg__campo > .field__label { display: flex; align-items: center; gap: var(--space-2); }
+.qg__mod { padding: 0 var(--space-2); border-radius: var(--radius-pill); line-height: 18px; font-size: 11px; font-weight: var(--font-weight-semibold); background: var(--background-tertiary); color: var(--text-primary); }
+.qg__lado { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--text-tertiary); }
+.qg__hint:empty { display: none; }
+.qg__sugw { display: flex; align-items: stretch; border: 1px dashed var(--ai-line); border-radius: var(--radius-sm); background: var(--ai-bg); }
+.qg__sugw:hover { border-style: solid; }
+.qg__sug { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 0; background: transparent; color: var(--ai); font: inherit; font-size: var(--font-size-xs); text-align: left; cursor: pointer; }
+.qg__x { flex: none; display: grid; place-items: center; width: 32px; padding: 0; border: 0; border-left: 1px dashed var(--ai-line); background: transparent; color: var(--icon-secondary); cursor: pointer; }
+.qg__x .ic { width: 14px; height: 14px; }
+.qg__x:hover { color: var(--text-primary); background: var(--background-tertiary); }
+.qg__sug:focus-visible, .qg__x:focus-visible { outline: 2px solid var(--interactive-primary); outline-offset: -2px; }
+.qg__ai-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.qg__nota--neutra .ic { color: var(--icon-secondary); }
+.qg__link { margin-left: var(--space-1); padding: 0; border: 0; background: transparent; font: inherit; font-weight: var(--font-weight-semibold); color: var(--interactive-primary); text-decoration: underline; cursor: pointer; }
+.qg__sug .ic { flex: none; width: 14px; height: 14px; margin-top: 2px; }
+.qg__sug-txt { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-secondary); }
+.qg__sug-txt strong { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+.qg__aplicar { flex: none; font-weight: var(--font-weight-bold); color: var(--ai); }
+.qg__sug--ok { border: 0; background: transparent; padding: 0; cursor: default; color: var(--text-success); align-items: center; }
+.qg__opts { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-half); border-radius: var(--radius-md); background: var(--neutral-200); align-self: flex-start; }
+.qg__opt { position: relative; }
+.qg__opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.qg__opt span { display: block; padding: 0 var(--space-3); border-radius: var(--radius-sm); line-height: 30px; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.qg__opt input:checked + span { background: var(--background-primary); color: var(--text-primary); font-weight: var(--font-weight-semibold); box-shadow: var(--shadow); }
+.qg__opt input:focus-visible + span { outline: 2px solid var(--interactive-primary); outline-offset: 1px; }
+.qg__multa { display: flex; align-items: center; gap: var(--space-2); }
+.qg__multa .input { width: 140px; }
+.qg__grupo { margin: 0; padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.qg__grupo legend { padding: 0 var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
+.qg__prev summary { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); cursor: pointer; list-style: none; }
+.qg__prev summary::-webkit-details-marker { display: none; }
+.qg__prev summary .ic { width: 16px; height: 16px; transition: transform .15s; }
+.qg__prev[open] summary .ic { transform: rotate(90deg); }
+.qg__prev pre { margin-top: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--background-primary); font: inherit; font-size: var(--font-size-sm); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.qg__foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border-default); }
+.qg__cambios { margin-right: auto; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.qg__foot .btn:disabled { opacity: .5; cursor: not-allowed; }
+.qg > .caveat { margin-top: calc(var(--space-2) * -1); }
+.modal__main .qg__head { padding: var(--space-3) var(--space-4); }
+.modal__main .qg__body { padding: 0 var(--space-4) var(--space-4); }
+
+@media (max-width: 900px) {
+  .qg__grid, .qg__grid--3 { grid-template-columns: minmax(0, 1fr); }
+  .qg__ancho { grid-column: 1 / -1; }
+  .qg__head { flex-wrap: wrap; }
+}
+
+/* Títulos de sección con ícono */
+.section-title--ic { display: inline-flex; align-items: center; gap: var(--space-2); }
+.section-title--ic > .ic { flex: none; width: 16px; height: 16px; color: var(--icon-secondary); }
+
+/* Fecha: texto dd-mm-aaaa visible en cualquier navegador + calendario nativo */
+.qg__fecha { position: relative; }
+.qg__fecha .input { padding-right: 40px; font-variant-numeric: tabular-nums; }
+.qg__cal { position: absolute; top: 1px; right: 1px; bottom: 1px; display: grid; place-items: center; width: 36px; border-left: 1px solid var(--border-default); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--icon-secondary); }
+.qg__cal .ic { width: 16px; height: 16px; }
+.qg__cal:hover { background: var(--background-secondary); color: var(--text-primary); }
+.qg__cal input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.qg__cal input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+
+/* --------------------------------------------------------------------------
+   Esqueletos de carga
+   -------------------------------------------------------------------------- */
+.sk {
+  display: block; flex: none; max-width: 100%; border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--neutral-200) 0%, var(--neutral-100) 40%, var(--neutral-200) 80%) 0 0 / 300% 100%;
+  animation: brillo 1.3s ease-in-out infinite;
+}
+@keyframes brillo { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sk--c { border-radius: 50%; }
+.sk--r, .sk--btn { border-radius: var(--radius-md); }
+.sk--pill { border-radius: var(--radius-pill); }
+.sk--bloque, .sk--msg { border-radius: var(--radius-lg); }
+.sk--der { align-self: flex-end; }
+.sk-wrap { display: flex; flex-direction: column; gap: var(--space-5); }
+.sk-wrap.home { display: grid; }
+.sk-row { display: flex; align-items: center; gap: var(--space-3); }
+.sk-col { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; flex: 1; }
+.sk-kpi { display: flex; flex-direction: column; gap: var(--space-2); }
+.sk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-default); }
+.sk-ai { display: flex; flex-direction: column; gap: var(--space-2); }
+.sk-tabla { padding: var(--space-2) var(--space-5) var(--space-4); }
+.sk-fila { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-default); }
+.sk-fila:last-child, .sk-item:last-child { border-bottom: 0; }
+.sk-lista { display: flex; flex-direction: column; padding: 0 var(--space-5) var(--space-3); }
+.sk-item { padding: var(--space-3) 0; border-bottom: 1px solid var(--border-default); }
+.sk-tstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); padding: var(--space-3) 0; }
+.sk-kcard { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--background-primary); }
+.sk-tabs { display: flex; gap: var(--space-6); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--border-default); }
+.sk-panel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5); padding: var(--space-5); }
+.sk-copilot > .sk-row { padding: var(--space-4); border-bottom: 1px solid var(--border-default); }
+.sk-chat { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
+.sk-prompts { flex: none; padding: var(--space-4); border-top: 1px solid var(--border-default); }
+@media (max-width: 900px) { .sk-panel { grid-template-columns: 1fr; } .sk-tstats { grid-template-columns: repeat(2, 1fr); } }
+
+/* --------------------------------------------------------------------------
+   Microinteracciones
+   -------------------------------------------------------------------------- */
+/* Entrada escalonada del contenido al terminar la carga */
+.page--entra > *, .page--entra .home__main > *, .page--entra .home > .copilot { animation: rise .32s ease-out both; }
+.page--entra > :nth-child(2), .page--entra .home__main > :nth-child(2) { animation-delay: .05s; }
+.page--entra > :nth-child(3), .page--entra .home__main > :nth-child(3), .page--entra .home > .copilot { animation-delay: .1s; }
+.page--entra > :nth-child(n+4), .page--entra .home__main > :nth-child(n+4) { animation-delay: .15s; }
+.tab-panel--entra { animation: fade .2s ease-out; }
+/* Barra de mezcla: se dibuja de izquierda a derecha */
+.page--entra .mix__bar { animation: revela .7s .15s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes revela { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* Presión de botones y tarjetas */
+.btn, .kcard, .prompt, .pe-chip, .mix__item { transition-property: background-color, border-color, color, box-shadow, transform; transition-duration: .15s; }
+.btn:active:not(:disabled), .prompt:active, .pe-chip:active, .mix__item:active { transform: translateY(1px) scale(.985); }
+.kcard:hover { transform: translateY(-2px); }
+.kcard:active { transform: none; }
+.tstat:active { background: var(--background-tertiary); }
+/* Copiar: confirmación en el botón */
+.is-ok, .is-ok:hover { border-color: var(--text-success) !important; color: var(--text-success) !important; background: var(--background-success) !important; }
+.is-ok .ic { animation: pop .3s ease-out; }
+@keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+/* Envío: spinner dentro del botón */
+.spinner { flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: gira .7s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.btn.is-cargando { pointer-events: none; opacity: .85; }
+.qg__estado--ok { animation: latido 1s ease-out; }
+@keyframes latido { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ai) 45%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+/* Campo cambiado por una sugerencia de la IA */
+.qg__campo--ok .input, .qg__campo--ok .qg__opts { animation: destello 1.2s ease-out; }
+@keyframes destello { from { background-color: var(--ai-bg); } }
+.qg__campo--ok .qg__hint { animation: fade .3s ease-out; }
+/* Acordeones: el contenido aparece al abrir */
+.details--abre > :not(summary) { animation: rise .22s ease-out; }
+/* Filtros del detalle de la cartera: la tabla se renueva con un fundido */
+.pe-tabla tbody { animation: fade .2s ease-out; }
+/* Toasts: salida suave */
+.toast--sale { animation: sale .3s ease-in forwards; }
+@keyframes sale { to { opacity: 0; transform: translateY(6px); } }
 
 </style>
 </head>
@@ -2239,6 +2409,65 @@ const HOME_JP = {
 };
 
 /* Borradores del asistente de escalamiento */
+/* --------------------------------------------------------------------------
+   Mantenedor del quiebre en GIT
+   Opciones tomadas de "Planilla JP Local_v4.xlsx" (hoja Opciones). El lado
+   (TIGO o Inelcom) de cada responsabilidad es una propuesta para el
+   prototipo: ajustarlo cuando el negocio lo confirme. % de avance e
+   "Informa a cliente" no vienen en la planilla: sus opciones son de ejemplo.
+   -------------------------------------------------------------------------- */
+const QUIEBRE_GIT = {
+  avance: [
+    '10% - Inicio y análisis', '25% - Ingeniería y diseño', '40% - Compras y logística',
+    '60% - Instalación', '75% - Pruebas y habilitación', '90% - Cierre cliente', '100% - Cierre de proyecto',
+  ],
+  termometro: ['Tranquilo', 'Molesto', 'Enojado'],
+  responsabilidades: [
+    { nombre: 'Gestión de Proyecto', lado: 'Inelcom', causas: ['Proceso Inicio y Análisis de proyecto', 'Regularización Rechazo Monitoreo', 'Regularización Rechazo Provisión/Facturación', 'Envío a Monitoreo', 'Pendiente Memoria Técnica', 'En proceso de Cierre de Proyecto', 'Otros'] },
+    { nombre: 'Paso a Operaciones', lado: 'Inelcom', causas: ['Pendiente aprobación documentación', 'Pendiente formalización de Paso a Operaciones', 'Otros'] },
+    { nombre: 'Asesor de acreditación', lado: 'Inelcom', causas: ['En proceso de recopilación de documentación', 'Pendiente formalización EECC asignadas', 'Pendiente aprobación de Documentación por Cliente', 'Pendiente Carpeta de Arranque', 'Pendiente Charlas de Inducción', 'Pendiente entrega pases de trabajo', 'Pendiente asignación Personal Acreditación', 'Pendiente carga de documentos en Plataforma', 'Otros'] },
+    { nombre: 'Especialistas', lado: 'Inelcom', causas: ['Pendiente Entrega PDT', 'Pendiente Entrega Informe de Pruebas', 'Pendiente Asignación Especialista', 'Pendiente confirmación ventana de habilitación', 'Pendiente configuración servicios', 'Pendiente Validación Servicios', 'Pendiente de Cierre de Tareas (GIT)', 'Otros'] },
+    { nombre: 'Preventa Diseño', lado: 'Inelcom', causas: ['Pendiente rediseño de solución', 'Pendiente Kick Off Interno', 'Pendiente entrega Modelo de Servicios', 'Pendiente Aprobación Envío CC', 'Otros'] },
+    { nombre: 'Ejecutado', lado: 'Inelcom', causas: ['Provisionado', 'Facturado'] },
+    { nombre: 'Terminado', lado: 'Inelcom', causas: ['Terminado en Q e I+R'] },
+    { nombre: 'Comercial Cliente', lado: 'TIGO', causas: ['Pendiente Modificación Concepto facturable', 'Pendiente reunión comercial - cliente', 'Pendiente Avance CC', 'Pendiente documentación Portabilidad', 'Pendiente primer contacto con cliente', 'Pendiente entrega contacto técnico cliente', 'Pendiente validación condiciones Clima/Energía/Rack en sitio Cliente', 'Pendiente permisos de ingreso a sitio Cliente', 'Pendiente validación servicios por parte cliente', 'Cliente detiene proyecto (Freezing)', 'Pendiente firma Acta de Cierre', 'Pendiente OC/HES por parte Cliente', 'Pendiente firma de Contrato', 'Pendiente Activación Planes de Minutos', 'Otros'] },
+    { nombre: 'Facturación', lado: 'TIGO', causas: ['Pendiente Provisión/Facturación', 'Regularización Rechazo Facturación', 'Facturación Parcial', 'Facturación Anticipada'] },
+    { nombre: 'Proveedores', lado: 'TIGO', causas: ['Pendiente Asignación JP Proveedor', 'Pendiente entrega servicios/equipos', 'Otros'] },
+    { nombre: 'Mesa de Compras', lado: 'TIGO', causas: ['Proveedor sin contrato', 'En proceso de adjudicación', 'Proveedor no adjudicado', 'Otros'] },
+    { nombre: 'Compras Equipos', lado: 'TIGO', causas: ['Falta de Equipos', 'Llegada de Equipos', 'Pendiente Disponibilización Equipos', 'Pendiente Despacho Equipos'] },
+    { nombre: 'Analistas', lado: 'TIGO', causas: ['Creación de Flujos @tiempo', 'Proceso OC a Proveedores'] },
+    { nombre: 'Mayorista', lado: 'TIGO', causas: ['Pendiente OC a Mayorista', 'Pendiente Asignación JP Mayorista', 'Pendiente entrega feedback servicios', 'Pendiente asignación Especialista', 'Otros'] },
+    { nombre: 'RED', lado: 'TIGO', causas: ['Pendiente Asignación IP', 'Pendiente envío nóminas', 'Pendiente Ingeniería de Detalles', 'Pendiente PEXT', 'Pendiente entrega de Recursos Tx', 'Pendiente FEN', 'Pendiente Acreditación', 'Pendiente envío evidencias de instalación', 'Aprobación de Sobrecostos', 'Permisos MOP/Serviu/Municipales', 'Cambio Topología (GPON/P2P)', 'Pendiente Cierre Tarea GIT (Tarea de IP)', 'Pendiente avance flujo @ Siptrunk', 'Agendado - En instalaciones'] },
+    { nombre: 'TTECH', lado: 'TIGO', causas: ['Pendiente asignación JP TCCT', 'Pendiente Asignación Especialistas TCCT', 'Pendiente llegada equipamiento TCCT', 'Pendiente PAP SOC/CLOUD', 'Pendiente Envío Licencias', 'Otros'] },
+    { nombre: 'Jefe de Producto', lado: 'TIGO', causas: ['Contrato sin $', 'Contrato Vencido'] },
+    { nombre: 'Cancelación', lado: 'TIGO', causas: ['Pendiente aprobación de A.M.', 'En proceso de Logística Inversa', 'Definición traspaso costos a cliente', 'Pendiente aprobación de CC', 'Otros'] },
+  ],
+  /* Próxima ejecución de la automatización que carga los quiebres en GIT */
+  ejecucion: { ultima: '14:00', proxima: '15:00' },
+};
+
+/* Cómo se traduce cada quiebre del prototipo a responsabilidad y tipo de causa de GIT */
+const QUIEBRE_MAPA = {
+  'Solicitar acta proveedor': ['Proveedores', 'Otros'],
+  'Gestionar firmas': ['Gestión de Proyecto', 'Otros'],
+  'HEM en proceso': ['Facturación', 'Pendiente Provisión/Facturación'],
+  'OC pendiente': ['Comercial Cliente', 'Pendiente OC/HES por parte Cliente'],
+  'Generar acta': ['Gestión de Proyecto', 'Otros'],
+  'Enviar a monitoreo': ['Gestión de Proyecto', 'Envío a Monitoreo'],
+  'Modificar CF': ['Comercial Cliente', 'Pendiente Modificación Concepto facturable'],
+  'Cierre cliente': ['Comercial Cliente', 'Pendiente firma Acta de Cierre'],
+  'Por validar cierre': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+  'Adjuntar evidencia': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+  'Validar acta firmada': ['Comercial Cliente', 'Pendiente validación servicios por parte cliente'],
+  'Revisar CF': ['Gestión de Proyecto', 'Regularización Rechazo Provisión/Facturación'],
+  'Solicitar acta': ['Gestión de Proyecto', 'Otros'],
+  'Adjuntar evidencia final': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+  'Paso a producción': ['Paso a Operaciones', 'Pendiente formalización de Paso a Operaciones'],
+  'Cerrar en NEXO': ['Gestión de Proyecto', 'En proceso de Cierre de Proyecto'],
+};
+
+const CONTACTOS_CLIENTE = ['Patricia Muñoz', 'Rodrigo Saavedra', 'Carolina Díaz', 'Felipe Araya', 'Javiera Contreras', 'Andrés Vergara', 'Marcela Rivas', 'Tomás Fuentealba', 'Daniela Paredes'];
+
 const CORREOS = {
   'CHI-00511': {
     tema: 'Modificación de CF', destinatario: 'AM responsable', ultimo: 'Hace 7 días',
@@ -2502,6 +2731,7 @@ const COPILOTO_SUP = [
     t.className = 'toast';
     t.innerHTML = `${ic(icono)}<span>${esc(texto)}</span>`;
     $('#toasts').append(t);
+    setTimeout(() => t.classList.add('toast--sale'), 2900);
     setTimeout(() => t.remove(), 3200);
   }
 
@@ -2526,6 +2756,7 @@ const COPILOTO_SUP = [
     cont: { flujo: 'todos', jp: '' },
     chats: { copiloto: [], equipo: [] },           // preguntas ya respondidas, por pantalla
     borradores: {},                                // correos editados, por proyecto
+    quiebres: {},                                  // quiebres en GIT editados, por proyecto
     chatOculto: store.get('nexoai-chat-oculto', '0') === '1', // panel del copiloto escondido
     chatAmplio: false,                             // copiloto a todo el ancho
   };
@@ -2544,6 +2775,48 @@ const COPILOTO_SUP = [
     return { vista: partes[0] || '', id: partes[1], tab: partes[2], sub: partes[3] };
   }
   const ir = h => { if (location.hash === h) render(); else location.hash = h; };
+
+  /* Esqueletos de carga: imitan la estructura de cada pantalla mientras "llegan" los datos */
+  const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sk = (w, h = '12px', cls = '') => `<span class="sk ${cls}" style="width:${w};height:${h}"></span>`;
+  const skLineas = (n, anchos = ['92%', '78%', '64%']) => Array.from({ length: n }, (_, i) => sk(anchos[i % anchos.length])).join('');
+  const skKpis = n => `<div class="kpis" style="--n:${n}">${Array.from({ length: n }, () => `<div class="kpi sk-kpi">${sk('28px', '28px', 'sk--r')}${sk('55%')}${sk('40%', '22px')}</div>`).join('')}</div>`;
+  const skFilas = (n, cols = ['14%', '30%', '16%', '14%', '12%']) => Array.from({ length: n }, () => `<div class="sk-fila">${cols.map(w => sk(w)).join('')}</div>`).join('');
+  function esqueleto(vista) {
+    const head = (w = '30%') => `<div class="sk-head">${sk(w, '16px')}${sk('180px', '32px', 'sk--btn')}</div>`;
+    if (vista === 'copiloto' || vista === 'equipo') {
+      const chat = `<aside class="card copilot sk-copilot"><div class="sk-row">${sk('32px', '32px', 'sk--c')}<div class="sk-col">${sk('120px', '14px')}${sk('180px', '10px')}</div></div><div class="sk-chat">${sk('70%', '64px', 'sk--msg')}${sk('55%', '40px', 'sk--msg sk--der')}${sk('80%', '88px', 'sk--msg')}</div><div class="sk-col sk-prompts">${sk('100%', '44px', 'sk--btn')}${sk('100%', '44px', 'sk--btn')}${sk('100%', '44px', 'sk--btn')}</div></aside>`;
+      return `<div class="${claseHome()} sk-wrap" aria-hidden="true"><div class="home__main">
+        <section class="card hello"><div class="sk-row">${sk('48px', '48px', 'sk--c')}<div class="sk-col">${sk('220px', '18px')}${sk('300px')}</div></div>
+          ${vista === 'equipo' ? `<div class="sk-tstats">${Array.from({ length: 4 }, () => `<div class="sk-col">${sk('60%', '10px')}${sk('40px', '24px')}${sk('70%', '10px')}</div>`).join('')}</div>${sk('100%', '12px', 'sk--pill')}` : skKpis(3)}
+          <div class="sk-col">${skLineas(2)}</div></section>
+        <section class="card"><div class="card__head">${sk('200px', '16px')}</div><div class="sk-lista">${Array.from({ length: 4 }, () => `<div class="sk-row sk-item">${sk('36px', '36px', 'sk--c')}<div class="sk-col">${sk('45%', '14px')}${sk('70%')}</div>${sk('80px', '24px', 'sk--pill')}</div>`).join('')}</div></section>
+      </div>${chat}</div>`;
+    }
+    if (vista === 'auditor') return `<div class="sk-wrap" aria-hidden="true">${skKpis(4)}<div class="ai-block sk-ai">${sk('180px', '14px')}${skLineas(2)}</div>
+      <section class="card">${head('22%')}<div class="sk-tabla">${skFilas(8)}</div></section></div>`;
+    if (vista === 'continuidad') return `<div class="sk-wrap" aria-hidden="true"><section class="card">${head('34%')}<div class="card__body"><div class="board">${Array.from({ length: 3 }, (_, i) => `<div class="col">${sk('50%', '14px')}${Array.from({ length: 3 - (i === 2) }, () => `<div class="sk-kcard">${sk('40%', '12px')}${sk('85%', '14px')}${sk('60%')}<div class="sk-row">${sk('64px', '20px', 'sk--pill')}${sk('48px', '20px', 'sk--pill')}</div></div>`).join('')}</div>`).join('')}</div></div></section></div>`;
+    return `<div class="sk-wrap" aria-hidden="true"><section class="card"><div class="proj-head">${sk('84px', '28px', 'sk--btn')}<div class="sk-col">${sk('220px', '22px')}${sk('360px')}</div>${skKpis(4)}</div>
+      <div class="sk-tabs">${Array.from({ length: 6 }, () => sk('88px', '14px')).join('')}</div>
+      <div class="sk-panel"><div class="sk-col">${sk('100%', '96px', 'sk--bloque')}${skFilas(5, ['30%', '40%', '18%'])}</div><div class="sk-col">${sk('100%', '160px', 'sk--bloque')}${sk('100%', '120px', 'sk--bloque')}</div></div></section></div>`;
+  }
+
+  /* Cuenta los números de los indicadores desde 0 al aparecer la pantalla */
+  function animarNumeros(raiz) {
+    if (reducido()) return;
+    raiz.querySelectorAll('.kpi__value, .tstat__dd').forEach(el => {
+      const m = el.textContent.trim().match(/^(\d+)(\D*)$/);
+      if (!m || +m[1] < 2) return;
+      const fin = +m[1], suf = m[2], t0 = performance.now(), dur = 650;
+      const paso = t => {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))) + suf;
+        if (k < 1) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    });
+  }
+  let pintado = null, claveVista = null, tabVista = null;
 
   function render() {
     cerrarModal(true); cerrarAi();
@@ -2569,13 +2842,32 @@ const COPILOTO_SUP = [
     $('#titulo').textContent = titulo;
     $('#crumbs').innerHTML = crumbs;
     document.title = `${titulo} · NEXO AI`;
-    main.innerHTML = html;
-    main.scrollTop = 0;
     const activa = r.vista === 'proyecto' ? null : r.vista;
     $$('.sidenav__link[data-ruta]').forEach(a => {
       if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (r.vista === 'copiloto' || r.vista === 'equipo') restaurarChat();
+
+    /* Pantalla nueva (o primera carga): esqueleto y luego el contenido. Misma pantalla: pintado inmediato */
+    clearTimeout(pintado);
+    const clave = r.vista === 'proyecto' ? `proyecto:${r.id}:${state.rol}` : `${r.vista}:${state.rol}`;
+    const nueva = clave !== claveVista;
+    const cambioTab = !nueva && r.vista === 'proyecto' && (r.tab || 'resumen') !== tabVista;
+    const primera = claveVista === null;
+    claveVista = clave; tabVista = r.tab || 'resumen';
+    const pintar = () => {
+      main.innerHTML = html;
+      main.removeAttribute('aria-busy');
+      if (nueva) { main.scrollTop = 0; main.classList.remove('page--entra'); void main.offsetWidth; main.classList.add('page--entra'); animarNumeros(main); }
+      if (cambioTab) $('#panel')?.classList.add('tab-panel--entra');
+      if (r.vista === 'copiloto' || r.vista === 'equipo') restaurarChat();
+    };
+    if (nueva) {
+      main.classList.remove('page--entra');
+      main.innerHTML = esqueleto(r.vista);
+      main.setAttribute('aria-busy', 'true');
+      main.scrollTop = 0;
+      pintado = setTimeout(pintar, reducido() ? 0 : primera ? 700 : 420);
+    } else pintar();
   }
 
   function setRol(rol) {
@@ -2614,12 +2906,20 @@ const COPILOTO_SUP = [
     AI[k] = info;
     return `<button type="button" class="ai-label" data-ai="${k}" aria-expanded="false" aria-haspopup="dialog" title="Cómo se generó">${ic('i-sparkles')}IA</button>`;
   }
+  /* El botón confirma la copia por 1,6 s (ícono y texto) */
+  function confirmarCopia(btn) {
+    if (!btn || btn.classList.contains('is-ok')) return;
+    const antes = btn.innerHTML;
+    btn.style.minWidth = `${btn.offsetWidth}px`;
+    btn.classList.add('is-ok');
+    btn.innerHTML = `${ic('i-check')}Copiado`;
+    setTimeout(() => { btn.innerHTML = antes; btn.classList.remove('is-ok'); btn.style.minWidth = ''; }, 1600);
+  }
   function botonCopiar(texto, label, aviso, cls = 'btn btn--secondary btn--sm') {
     const k = `c${++n}`;
     COPIAS[k] = { texto, aviso };
     return `<button type="button" class="${cls}" data-copy="${k}">${ic('i-copy')}${esc(label)}</button>`;
   }
-  const quien = () => (state.rol === 'jp' ? 'el JP' : 'el supervisor');
 
   /* ------------------------------------------------------------------------
      4. Auditor AI (Supervisor)
@@ -2880,16 +3180,9 @@ const COPILOTO_SUP = [
       <div class="next">
         <div class="next__head">${ic('i-target')}Próxima acción</div>
         <p class="next__text">${esc(p.accion)}</p>
-        ${p.quiebreSugerido ? `
-          <div class="quiebre">
-            <div class="quiebre__row"><span class="field__label">Quiebre sugerido para NEXO</span>${aiLabel({ que: 'Propuesta de texto de quiebre según la última gestión identificada.', fuentes: 'Notas y tareas de GIT.', reglas: p.reglas.join(' · ') })}</div>
-            <p>${esc(p.quiebreSugerido)}</p>
-            <div class="quiebre__row">
-              <span class="caveat">${ic('i-info')}Verifica las evidencias antes de actualizar el quiebre en NEXO.</span>
-              ${botonCopiar(p.quiebreSugerido, 'Copiar quiebre sugerido', 'Quiebre copiado: pégalo en NEXO')}
-            </div>
-          </div>` : ''}
       </div>
+
+      ${editorQuiebre(p.id, 'p', sugerenciasIA(p), motivoIA(p))}
 
       <details class="evid">
         <summary>Consultar evidencias de auditoría · ${p.validaciones.length} validaciones ejecutadas ${ic('i-chevron-down')}</summary>
@@ -3754,8 +4047,8 @@ const COPILOTO_SUP = [
           </div>
         </section>
         <section class="modal__sec">
-          <div class="modal__sec-head"><h3 class="section-title">2. Actualiza el quiebre en NEXO</h3>${aiLabel({ que: 'Texto de quiebre que refleja el seguimiento enviado.', fuentes: 'Notas, correos y tareas de GIT.', reglas: 'Seguimiento de escalamiento' })}</div>
-          ${cajaQuiebre(m.quiebre)}
+          <h3 class="section-title">2. Actualiza el quiebre en GIT</h3>
+          ${editorQuiebre(id, 'e', { comentario: m.quiebre, accion: `Seguimiento escalado a ${m.destinatario}.`, accionFecha: '17-12-2026' }, 'Registra en el quiebre el seguimiento que acabas de enviar.')}
         </section>`,
       lado: `
         <div class="modal__estado"><span class="tag tag--warning tag--estado tag--lg">${ic('i-clock')}Sin respuesta</span><span class="muted">${item.dias} días</span></div>
@@ -3867,17 +4160,251 @@ const COPILOTO_SUP = [
   }
 
   const prop = (label, valor) => `<div class="props__row"><dt>${label}</dt><dd>${valor}</dd></div>`;
-  const cajaQuiebre = texto => `
-    <div class="quiebre">
-      <p>${esc(texto)}</p>
-      <div>${botonCopiar(texto, 'Copiar quiebre', 'Quiebre copiado: pégalo en NEXO')}</div>
-    </div>`;
   const actividad = (p, plegada) => {
-    const lista = `<ol class="timeline">${p.cambios.map(c => `<li><span class="timeline__date">${esc(c.fecha)}</span><div class="timeline__body"><span class="timeline__who">${esc(c.autor)}</span> <span class="meta">· ${esc(c.fuente)}</span><div>${esc(c.texto)}</div></div></li>`).join('')}</ol>`;
+    const lista = `<ol class="timeline${plegada ? ' timeline--corta' : ''}">${p.cambios.map(c => `<li><span class="timeline__date">${esc(c.fecha)}</span><div class="timeline__body"><span class="timeline__who">${esc(c.autor)}</span> <span class="meta">· ${esc(c.fuente)}</span><div>${esc(c.texto)}</div></div></li>`).join('')}</ol>`;
     return plegada
       ? `<details class="modal__card modal__fold"><summary>Actividad reciente${ic('i-chevron-right')}</summary>${lista}</details>`
       : `<section class="modal__sec"><h3 class="section-title">Actividad reciente</h3>${lista}</section>`;
   };
+
+  /* --- Mantenedor del quiebre en GIT ---
+     El JP edita los campos de la planilla de quiebres; NEXO arma el texto
+     con la plantilla y la automatización lo carga en GIT cada hora.
+     NEXO AI solo sugiere valores: el JP decide qué aplicar y envía. */
+  const RESP_GIT = Object.fromEntries(QUIEBRE_GIT.responsabilidades.map(r => [r.nombre, r]));
+  const CAMPOS_Q = {
+    resp: 'Responsabilidad', causa: 'Tipo de causa', comentario: 'Comentario JP', accion: 'Acción', accionFecha: 'Fecha de la acción',
+    avance: '% de avance', termometro: 'Termómetro cliente', multa: 'Multa', valor: 'Valor multa', informa: 'Informa a cliente',
+    contactoFecha: 'Fecha', contacto: 'Nombre contacto', telefono: 'Teléfono',
+  };
+  const hashTxt = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
+  const isoDe = ddmm => `2026-${ddmm.slice(3, 5)}-${ddmm.slice(0, 2)}`;
+  const fechaGit = iso => (iso ? iso.split('-').reverse().join('-') : '');
+  const isoDeGit = f => (/^\d{2}-\d{2}-\d{4}$/.test(f) ? f.split('-').reverse().join('-') : '');
+  const mapaQuiebre = (quiebre, resp) => QUIEBRE_MAPA[quiebre] || (resp === 'TIGO' ? ['Comercial Cliente', 'Otros'] : ['Gestión de Proyecto', 'Otros']);
+
+  /* Lo que hoy está cargado en GIT para el proyecto */
+  function quiebreBase(p) {
+    const [resp, causa] = mapaQuiebre(p.reportado.quiebre, p.reportado.resp);
+    const h = hashTxt(p.id);
+    return {
+      resp, causa,
+      comentario: `${p.reportado.quiebre}.`,
+      accion: 'Seguimiento del flujo con el responsable.',
+      accionFecha: fechaGit(isoDe(quiebresDe(p)[0].desde)),
+      avance: '90% - Cierre cliente',
+      termometro: 'Tranquilo',
+      multa: 'NO', valor: '0',
+      informa: 'SI',
+      contactoFecha: fechaGit(isoDe(`${String(2 + h % 12).padStart(2, '0')}/12`)),
+      contacto: CONTACTOS_CLIENTE[h % CONTACTOS_CLIENTE.length],
+      telefono: `+56 9 ${5000 + h % 4999} ${1000 + (h * 7) % 8999}`,
+    };
+  }
+
+  /* Valores que NEXO AI propone según la responsabilidad detectada en GIT */
+  function sugerenciasIA(p) {
+    const base = quiebreBase(p);
+    const s = {};
+    if (p.detectado.resp !== 'Determinar' && p.detectado.quiebre !== p.reportado.quiebre) {
+      [s.resp, s.causa] = mapaQuiebre(p.detectado.quiebre, p.detectado.resp);
+      if (p.quiebreSugerido) s.comentario = p.quiebreSugerido;
+      s.accion = p.accion;
+      s.accionFecha = '17-12-2026';
+      if (p.detectado.quiebre === 'Cerrar en NEXO') s.avance = '100% - Cierre de proyecto';
+    }
+    return Object.fromEntries(Object.entries(s).filter(([k, v]) => v !== base[k]));
+  }
+  const motivoIA = p => p.detectado.resp === 'Determinar'
+    ? null
+    : `Según las evidencias de GIT, el quiebre corresponde a ${p.detectado.resp}: ${p.detectado.quiebre.toLowerCase()}.`;
+
+  function quiebreGit(id) {
+    if (!state.quiebres[id]) {
+      const base = quiebreBase(P[id]);
+      state.quiebres[id] = { base, valores: { ...base }, estado: 'cargado', cuando: quiebresDe(P[id])[0].desde, ia: {}, abierto: {}, ocultas: {} };
+    }
+    return state.quiebres[id];
+  }
+
+  const textoQuiebre = v => [
+    `Responsable: ${v.resp}`,
+    `Tipo de Causa: ${v.causa}`,
+    `Comentario JP: ${v.comentario}`,
+    `Acción: ${v.accionFecha} - ${v.accion}`,
+    `Multa: ${v.multa}`,
+    `Valor Multa: ${v.multa === 'SI' ? v.valor : 0}`,
+    `Ult. Contacto: ${v.contactoFecha} - ${v.contacto} - ${v.telefono}`,
+    `Termometro: ${v.termometro}`,
+  ].join('|\n');
+
+  const textoSug = (c, v) => c === 'resp' ? `${v} · ${RESP_GIT[v].lado}` : v;
+
+  /* ctx distingue dónde se muestra (m: modal, p: página, e: correo) */
+  function editorQuiebre(id, ctx, sug, motivo) {
+    const q = quiebreGit(id);
+    if (sug) q.ia[ctx] = { sug, motivo };
+    ({ sug, motivo } = q.ia[ctx] || { sug: {}, motivo: null });
+    const ocultas = q.ocultas[ctx] || [];
+    const todas = sug;
+    sug = Object.fromEntries(Object.entries(sug).filter(([k]) => !ocultas.includes(k)));
+    const v = q.valores;
+    const cambios = Object.keys(v).filter(k => v[k] !== q.base[k]);
+    const pendientes = Object.keys(sug).filter(k => v[k] !== sug[k]);
+    const fid = c => `qg-${ctx}-${c}`;
+    const marca = c => (v[c] !== q.base[c] ? '<span class="qg__mod">Modificado</span>' : '');
+    const label = c => `<label for="${fid(c)}">${CAMPOS_Q[c]}${marca(c)}</label>`;
+    const rotulo = c => `<span class="field__label" id="${fid(c)}">${CAMPOS_Q[c]}${marca(c)}</span>`;
+    const hint = c => sug[c] === undefined ? '' : v[c] === sug[c]
+      ? `<span class="qg__sug qg__sug--ok">${ic('i-check')}Sugerencia aplicada</span>`
+      : `<div class="qg__sugw"><button type="button" class="qg__sug" data-q-sug="${c}">${ic('i-sparkles')}<span class="qg__sug-txt">Sugerido: <strong>${esc(textoSug(c, sug[c]))}</strong></span><span class="qg__aplicar">Aplicar</span></button><button type="button" class="qg__x" data-q-nosug="${c}" aria-label="Descartar sugerencia de ${CAMPOS_Q[c].toLowerCase()}" title="Descartar sugerencia">${ic('i-x')}</button></div>`;
+    const campo = (c, control, cls = '') => `<div class="field qg__campo ${cls}" data-qwrap="${c}">${/^(termometro|multa|informa)$/.test(c) ? rotulo(c) : label(c)}${control}<div class="qg__hint">${hint(c)}</div></div>`;
+    const select = (c, opciones) => `<div class="select"><select id="${fid(c)}" class="input" data-qf="${c}">${opciones}</select>${ic('i-chevron-down')}</div>`;
+    const opcion = (valor, actual) => `<option value="${esc(valor)}"${valor === actual ? ' selected' : ''}>${esc(valor)}</option>`;
+    const fecha = c => `<div class="qg__fecha"><input id="${fid(c)}" class="input" data-qf="${c}" value="${esc(v[c])}" placeholder="dd-mm-aaaa" inputmode="numeric" maxlength="10" autocomplete="off"><span class="qg__cal" title="Elegir en el calendario">${ic('i-calendar')}<input type="date" data-qf-nat="${c}" value="${isoDeGit(v[c])}" tabindex="-1" aria-hidden="true"></span></div>`;
+    const radios = (c, ops) => `<div class="qg__opts" role="radiogroup" aria-labelledby="${fid(c)}">${ops.map(([val, txt]) => `<label class="qg__opt"><input type="radio" name="${fid(c)}" value="${val}" data-qf="${c}"${v[c] === val ? ' checked' : ''}><span>${txt}</span></label>`).join('')}</div>`;
+    const causas = RESP_GIT[v.resp].causas;
+    const optResp = ['Inelcom', 'TIGO'].map(l => `<optgroup label="Responsabilidad de ${l}">${QUIEBRE_GIT.responsabilidades.filter(r => r.lado === l).map(r => opcion(r.nombre, v.resp)).join('')}</optgroup>`).join('');
+    const optCausa = (causas.includes(v.causa) ? '' : '<option value="" selected disabled>Selecciona un tipo de causa</option>') + causas.map(c => opcion(c, v.causa)).join('');
+    const estado = cambios.length
+      ? ['borrador', 'Borrador sin enviar']
+      : q.estado === 'pendiente' ? ['pendiente', `Pendiente GIT · se carga a las ${QUIEBRE_GIT.ejecucion.proxima}`] : ['cargado', `Cargado en GIT · ${q.cuando}`];
+    const banner = ocultas.length && !pendientes.length
+      ? `<p class="qg__nota qg__nota--neutra">${ic('i-x')}Descartaste ${ocultas.length === 1 ? 'una sugerencia' : `${ocultas.length} sugerencias`} de NEXO AI.<button type="button" class="qg__link" data-q-sug-ver>Ver de nuevo</button></p>`
+      : Object.keys(sug).length
+      ? pendientes.length
+        ? `<div class="qg__ai">${ic('i-sparkles')}<div class="qg__ai-txt"><strong>NEXO AI sugiere cambiar ${pendientes.length} ${pendientes.length === 1 ? 'campo' : 'campos'}</strong><span>${esc(motivo || '')}</span></div><div class="qg__ai-btns"><button type="button" class="btn btn--secondary btn--sm" data-q-sug-todo>Aplicar sugerencias</button><button type="button" class="btn btn--ghost btn--sm" data-q-nosug-todo>Descartar</button></div></div>`
+        : cambios.length ? `<p class="qg__nota">${ic('i-circle-check')}Aplicaste las sugerencias de NEXO AI. Revisa los campos y envía el quiebre a GIT.</p>` : ''
+      : Object.keys(todas).length ? ''
+      : `<p class="qg__nota">${ic(motivo === null && P[id].detectado.resp === 'Determinar' ? 'i-info' : 'i-circle-check')}${P[id].detectado.resp === 'Determinar' ? 'NEXO AI no tiene evidencia suficiente en GIT para sugerir cambios.' : 'El quiebre es consistente con las evidencias de GIT: NEXO AI no sugiere cambios.'}</p>`;
+    return `
+      <details class="qg" data-qg="${id}" data-ctx="${ctx}"${q.abierto[ctx] ? ' open' : ''}>
+        <summary class="qg__head">
+          ${ic('i-chevron-right')}
+          <span class="qg__tit">
+            <span class="section-title section-title--ic">${ic('i-flag')}Quiebre en GIT${aiLabel({ que: 'Sugerencias de cambio para el quiebre según la última gestión identificada.', fuentes: 'Tareas, notas y adjuntos de GIT; quiebre actual.', reglas: 'Reglas de transición de responsabilidad · Plantilla de quiebre de la planilla JP' })}</span>
+            <span class="qg__resumen">${esc(v.resp)} · ${esc(v.causa || 'Sin tipo de causa')}</span>
+          </span>
+          <span class="qg__badge"${pendientes.length ? '' : ' hidden'}>${ic('i-sparkles')}${pendientes.length} ${pendientes.length === 1 ? 'sugerencia' : 'sugerencias'}</span>
+          <span class="qg__estado qg__estado--${estado[0]}"><span class="qg__dot" aria-hidden="true"></span>${estado[1]}</span>
+        </summary>
+        <div class="qg__body">
+        <div class="qg__banner">${banner}</div>
+        <div class="qg__grid">
+          ${campo('resp', `${select('resp', optResp)}<span class="qg__lado">${tagResp(RESP_GIT[v.resp].lado)}</span>`)}
+          ${campo('causa', select('causa', optCausa))}
+          ${campo('comentario', `<textarea id="${fid('comentario')}" class="input" rows="2" data-qf="comentario">${esc(v.comentario)}</textarea>`, 'qg__full')}
+          ${campo('accion', `<textarea id="${fid('accion')}" class="input" rows="2" data-qf="accion">${esc(v.accion)}</textarea>`, 'qg__ancho')}
+          ${campo('accionFecha', fecha('accionFecha'))}
+          ${campo('avance', select('avance', QUIEBRE_GIT.avance.map(a => opcion(a, v.avance)).join('')))}
+          ${campo('termometro', radios('termometro', QUIEBRE_GIT.termometro.map(t => [t, t])))}
+          ${campo('multa', `<div class="qg__multa">${radios('multa', [['NO', 'No'], ['SI', 'Sí']])}<input type="number" min="0" step="1000" id="${fid('valor')}" class="input" data-qf="valor" value="${esc(v.valor)}" aria-label="Valor multa" placeholder="Valor"${v.multa === 'SI' ? '' : ' disabled'}></div>`)}
+          ${campo('informa', radios('informa', [['SI', 'Sí'], ['NO', 'No']]))}
+        </div>
+        <fieldset class="qg__grupo">
+          <legend>Último contacto con el cliente</legend>
+          <div class="qg__grid qg__grid--3">
+            ${campo('contactoFecha', fecha('contactoFecha'))}
+            ${campo('contacto', `<input id="${fid('contacto')}" class="input" data-qf="contacto" value="${esc(v.contacto)}">`)}
+            ${campo('telefono', `<input type="tel" id="${fid('telefono')}" class="input" data-qf="telefono" value="${esc(v.telefono)}">`)}
+          </div>
+        </fieldset>
+        <details class="qg__prev">
+          <summary>${ic('i-chevron-right')}Ver plantilla quiebre</summary>
+          <pre>${esc(textoQuiebre(v))}</pre>
+        </details>
+        <div class="qg__foot">
+          <span class="qg__cambios">${cambios.length ? `<strong>${cambios.length}</strong> ${cambios.length === 1 ? 'cambio' : 'cambios'} sin enviar` : 'Sin cambios por enviar'}</span>
+          ${cambios.length ? `<button type="button" class="btn btn--secondary" data-q-descartar>Descartar</button>` : ''}
+          <button type="button" class="btn btn--primary" data-q-enviar${cambios.length ? '' : ' disabled'}>${ic('i-send')}Enviar a GIT</button>
+        </div>
+        <p class="caveat">La automatización carga los quiebres en GIT cada hora. Próxima ejecución: ${QUIEBRE_GIT.ejecucion.proxima}.</p>
+        </div>
+      </details>`;
+  }
+
+  /* Rehace el editor completo (cambios de opciones) o solo sus partes derivadas (mientras se escribe) */
+  function refrescarQG(caja, { completo = false, foco = null } = {}) {
+    const { qg: id, ctx } = caja.dataset;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = editorQuiebre(id, ctx);
+    const nuevo = tmp.firstElementChild;
+    if (completo) {
+      nuevo.open = caja.open;
+      const prevAbierto = caja.querySelector('.qg__prev')?.open;
+      caja.replaceWith(nuevo);
+      if (prevAbierto) nuevo.querySelector('.qg__prev').open = true;
+      const f = foco && (nuevo.querySelector(`[data-qf="${foco}"]:checked`) || nuevo.querySelector(`[data-qf="${foco}"]`) || nuevo.querySelector(foco));
+      f?.focus();
+      return;
+    }
+    ['.qg__head .qg__estado', '.qg__resumen', '.qg__banner', '.qg__prev pre', '.qg__foot'].forEach(sel => { caja.querySelector(sel).innerHTML = nuevo.querySelector(sel).innerHTML; });
+    const b = caja.querySelector('.qg__badge'), nb = nuevo.querySelector('.qg__badge');
+    b.innerHTML = nb.innerHTML; b.hidden = nb.hidden;
+    caja.querySelectorAll('[data-qwrap]').forEach(w => {
+      const n = nuevo.querySelector(`[data-qwrap="${w.dataset.qwrap}"]`);
+      w.querySelector('.qg__hint').innerHTML = n.querySelector('.qg__hint').innerHTML;
+      const l = w.querySelector(':scope > label, :scope > .field__label');
+      l.innerHTML = n.querySelector(':scope > label, :scope > .field__label').innerHTML;
+    });
+  }
+
+  function accionQG(t) {
+    const caja = t.closest('.qg'); if (!caja) return false;
+    const q = quiebreGit(caja.dataset.qg);
+    const { sug } = q.ia[caja.dataset.ctx] || { sug: {} };
+    const v = q.valores;
+    const aplicar = c => {
+      v[c] = sug[c];
+      if (c === 'resp' && !RESP_GIT[v.resp].causas.includes(v.causa)) v.causa = sug.causa && RESP_GIT[v.resp].causas.includes(sug.causa) ? sug.causa : '';
+    };
+    const ctx = caja.dataset.ctx;
+    const no = t.closest('[data-q-nosug]');
+    if (no) { q.ocultas[ctx] = [...(q.ocultas[ctx] || []), no.dataset.qNosug]; refrescarQG(caja, { completo: true, foco: no.dataset.qNosug }); return true; }
+    if (t.closest('[data-q-nosug-todo]')) { q.ocultas[ctx] = Object.keys(sug); refrescarQG(caja, { completo: true, foco: '[data-q-sug-ver]' }); toast('Sugerencias descartadas', 'i-x'); return true; }
+    if (t.closest('[data-q-sug-ver]')) { q.ocultas[ctx] = []; refrescarQG(caja, { completo: true, foco: '[data-q-sug-todo]' }); return true; }
+    const uno = t.closest('[data-q-sug]');
+    const resaltar = campos => {
+      const nueva = document.querySelector(`.qg[data-qg="${caja.dataset.qg}"][data-ctx="${ctx}"]`);
+      campos.forEach(c => nueva?.querySelector(`[data-qwrap="${c}"]`)?.classList.add('qg__campo--ok'));
+    };
+    if (uno) { const c = uno.dataset.qSug; aplicar(c); refrescarQG(caja, { completo: true, foco: c }); resaltar(c === 'resp' ? ['resp', 'causa'] : [c]); return true; }
+    if (t.closest('[data-q-sug-todo]')) { const cs = ['resp', ...Object.keys(sug).filter(c => c !== 'resp')].filter(c => c in sug); cs.forEach(aplicar); refrescarQG(caja, { completo: true, foco: '[data-q-enviar]' }); resaltar(cs.includes('resp') ? [...cs, 'causa'] : cs); return true; }
+    if (t.closest('[data-q-descartar]')) { q.valores = { ...q.base }; refrescarQG(caja, { completo: true, foco: '[data-q-enviar]' }); toast('Cambios descartados', 'i-rotate'); return true; }
+    if (t.closest('[data-q-enviar]')) {
+      if (!v.causa) { toast('Elige el tipo de causa antes de enviar', 'i-alert-circle'); caja.querySelector('[data-qf="causa"]').focus(); return true; }
+      const btn = t.closest('[data-q-enviar]');
+      if (btn.classList.contains('is-cargando')) return true;
+      btn.classList.add('is-cargando'); btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Enviando…';
+      setTimeout(() => {
+        q.base = { ...v }; q.estado = 'pendiente';
+        refrescarQG(caja, { completo: true, foco: '.qg__estado' });
+        document.querySelector(`.qg[data-qg="${caja.dataset.qg}"][data-ctx="${ctx}"] .qg__estado`)?.classList.add('qg__estado--ok');
+        toast(`Quiebre enviado. Se carga en GIT a las ${QUIEBRE_GIT.ejecucion.proxima}.`, 'i-send');
+      }, reducido() ? 0 : 800);
+      return true;
+    }
+    return false;
+  }
+
+  function inputQG(e) {
+    const nat = e.target.closest('[data-qf-nat]');
+    if (nat) {
+      if (!nat.value) return;
+      quiebreGit(nat.closest('.qg').dataset.qg).valores[nat.dataset.qfNat] = fechaGit(nat.value);
+      refrescarQG(nat.closest('.qg'), { completo: true, foco: nat.dataset.qfNat });
+      return;
+    }
+    const el = e.target.closest('[data-qf]'); if (!el) return;
+    const caja = el.closest('.qg');
+    const q = quiebreGit(caja.dataset.qg);
+    const c = el.dataset.qf;
+    q.valores[c] = el.value;
+    if (c === 'resp' && !RESP_GIT[el.value].causas.includes(q.valores.causa)) q.valores.causa = '';
+    if (c === 'resp' || c === 'multa') refrescarQG(caja, { completo: true, foco: c });
+    else refrescarQG(caja);
+  }
 
   /* Vista rápida de proyecto (Auditor y Continuidad) */
   function abrirVistaPrevia(id) {
@@ -3895,35 +4422,25 @@ const COPILOTO_SUP = [
     const mismo = p.reportado.quiebre === p.detectado.quiebre;
     abrirModal({
       ruta: `<span>${esc(p.flujo)}</span><span class="modal__sep" aria-hidden="true">/</span><a class="modal__id" href="#/proyecto/${id}/resumen">${ic('i-briefcase')}${id}</a>`,
-      abrir: `<a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/auditoria">Ver proyecto completo</a>`,
+      abrir: '',
       titulo: p.tituloAccion || p.kanban?.accion || p.detectado.quiebre,
       cuerpo: `
         <section class="modal__sec">
-          <h3 class="section-title">Próxima acción</h3>
+          <h3 class="section-title section-title--ic">${ic('i-target')}Próxima acción</h3>
           <p class="modal__lead">${esc(p.accion)}</p>
-          <div class="modal__acciones">
-            ${CORREOS[id] ? `<button type="button" class="btn btn--primary btn--sm" data-escalar="${id}">${ic('i-mail')}Generar correo</button>` : ''}
-            <a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/documentos">${ic('i-file-text')}Documentos</a>
-            <a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/tareas">${ic('i-list-checks')}Tareas</a>
-            <a class="btn btn--secondary btn--sm" href="#/proyecto/${id}/notas">${ic('i-note')}Notas</a>
-          </div>
+          ${CORREOS[id] ? `<div class="modal__acciones"><button type="button" class="btn btn--primary btn--sm" data-escalar="${id}">${ic('i-mail')}Generar correo</button></div>` : ''}
         </section>
         <section class="modal__sec">
-          <div class="modal__sec-head"><h3 class="section-title">Diagnóstico</h3>${aiLabel({ que: 'Diagnóstico de la responsabilidad efectiva.', fuentes: 'GIT (tareas, notas y adjuntos) y quiebre de NEXO.', reglas: p.reglas.join(' · ') })}</div>
+          <div class="modal__sec-head"><h3 class="section-title section-title--ic">${ic('i-activity')}Diagnóstico</h3>${aiLabel({ que: 'Diagnóstico de la responsabilidad efectiva.', fuentes: 'GIT (tareas, notas y adjuntos) y quiebre de NEXO.', reglas: p.reglas.join(' · ') })}</div>
           <p>${esc(p.diagnostico)}</p>
         </section>
-        ${p.quiebreSugerido ? `
+        ${editorQuiebre(id, 'm', sugerenciasIA(p), motivoIA(p))}
         <section class="modal__sec">
-          <div class="modal__sec-head"><h3 class="section-title">Quiebre sugerido para NEXO</h3>${aiLabel({ que: 'Propuesta de texto de quiebre según la última gestión identificada.', fuentes: 'Notas y tareas de GIT.', reglas: p.reglas.join(' · ') })}</div>
-          ${cajaQuiebre(p.quiebreSugerido)}
-        </section>` : ''}
-        ${faltan.length ? `
-        <section class="modal__sec">
-          <h3 class="section-title">Por resolver <span class="modal__n">${faltan.length}</span></h3>
-          <ul class="checks">${faltan.map(check).join('')}</ul>
-        </section>` : ''}
-        ${actividad(p)}`,
+          <h3 class="section-title section-title--ic">${ic('i-shield-check')}Validaciones de auditoría</h3>
+          <ul class="checks">${p.validaciones.map(check).join('')}</ul>
+        </section>`,
       lado: `
+        <a class="btn btn--primary modal__ver" href="#/proyecto/${id}/resumen">${ic('i-briefcase')}Ver proyecto completo${ic('i-arrow-right')}</a>
         <div class="modal__estado">${tagResultado(p.resultado, true)}<span class="muted">${esc(p.motivo)}</span></div>
         <section class="modal__card">
           <h3 class="section-title">Detalles</h3>
@@ -3943,11 +4460,7 @@ const COPILOTO_SUP = [
           <summary>Situación por flujo${ic('i-chevron-right')}</summary>
           <dl class="props">${p.flujos.map(f => prop(esc(f.flujo), `<span>${esc(f.situacion)}</span>${tagResp(f.resp)}`)).join('')}</dl>
         </details>
-        ${cumplen ? `
-        <details class="modal__card modal__fold">
-          <summary>Validaciones cumplidas <span class="modal__n">${cumplen}</span>${ic('i-chevron-right')}</summary>
-          <ul class="checks">${p.validaciones.filter(v => v.estado === 'cumple').map(check).join('')}</ul>
-        </details>` : ''}`,
+        ${actividad(p, true)}`,
     });
   }
 
@@ -3965,8 +4478,7 @@ const COPILOTO_SUP = [
         <div><dt>Fuentes consultadas</dt><dd>${esc(info.fuentes)}</dd></div>
         ${info.reglas ? `<div><dt>Reglas aplicadas</dt><dd>${esc(info.reglas)}</dd></div>` : ''}
         <div><dt>Último análisis</dt><dd>${ANALISIS.fecha} a las ${ANALISIS.hora}</dd></div>
-      </dl>
-      <p class="ai-pop__note">NEXO AI sugiere; la decisión es de ${quien()}. Ante una diferencia, prevalecen las evidencias en GIT.</p>`;
+      </dl>`;
     pop.hidden = false;
     const r = btn.getBoundingClientRect();
     const w = pop.offsetWidth, h = pop.offsetHeight;
@@ -3997,15 +4509,15 @@ const COPILOTO_SUP = [
   document.addEventListener('click', e => {
     const t = e.target;
     const ai = t.closest('[data-ai]');
-    if (ai) { e.stopPropagation(); abrirAi(ai); return; }
+    if (ai) { e.stopPropagation(); if (ai.closest('summary')) e.preventDefault(); abrirAi(ai); return; }
     if (!t.closest('#ai-pop')) cerrarAi();
 
     const soon = t.closest('[data-soon]');
     if (soon) { e.preventDefault(); toast('Este módulo de NEXO no forma parte de NEXO AI.', 'i-info'); return; }
 
     const copy = t.closest('[data-copy]');
-    if (copy) { const c = COPIAS[copy.dataset.copy]; copiar(c.texto, c.aviso); return; }
-    if (t.closest('[data-copiar-correo]')) { copiar(`Asunto: ${$('#mail-asunto').value}\n\n${$('#mail-cuerpo').value}`, 'Correo copiado al portapapeles'); return; }
+    if (copy) { const c = COPIAS[copy.dataset.copy]; copiar(c.texto, c.aviso); confirmarCopia(copy); return; }
+    if (t.closest('[data-copiar-correo]')) { confirmarCopia(t.closest('[data-copiar-correo]')); copiar(`Asunto: ${$('#mail-asunto').value}\n\n${$('#mail-cuerpo').value}`, 'Correo copiado al portapapeles'); return; }
 
     const esc_ = t.closest('[data-escalar]');
     if (esc_) { e.stopPropagation(); abrirEscalamiento(esc_.dataset.escalar); return; }
@@ -4015,6 +4527,9 @@ const COPILOTO_SUP = [
     if (t.closest('[data-mostrar-chat]')) { ocultarChat(false); return; }
     const ask = t.closest('[data-ask]');
     if (ask) { preguntar(ask.dataset.ask); return; }
+    const cal = t.closest('.qg [data-qf-nat]');
+    if (cal) { try { cal.showPicker?.(); } catch (err) { /* el navegador abre su propio selector */ } return; }
+    if (accionQG(t)) return;
     const peF = t.closest('[data-pe-f]');
     if (peF) {
       const [clave, valor] = peF.dataset.peF.split(/:(.*)/s);
@@ -4031,7 +4546,7 @@ const COPILOTO_SUP = [
     if (jp) { abrirJP(jp.dataset.jp); return; }
     const irCont = t.closest('[data-ir-cont]');
     if (irCont) { state.cont = { flujo: 'todos', jp: irCont.dataset.irCont }; ir('#/continuidad'); return; }
-    if (t.closest('[data-copiar-msg]')) { copiar($('#msg-jp').value, 'Mensaje copiado al portapapeles'); return; }
+    if (t.closest('[data-copiar-msg]')) { confirmarCopia(t.closest('[data-copiar-msg]')); copiar($('#msg-jp').value, 'Mensaje copiado al portapapeles'); return; }
     const prev = t.closest('[data-preview]');
     if (prev) { abrirVistaPrevia(prev.dataset.preview); return; }
     const go = t.closest('[data-go]');
@@ -4055,6 +4570,7 @@ const COPILOTO_SUP = [
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.row')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('input', e => {
+    if (e.target.closest('.qg [data-qf], .qg [data-qf-nat]')) { inputQG(e); return; }
     if (e.target.matches('[data-borrador]')) state.borradores[e.target.dataset.borrador] = { asunto: $('#mail-asunto').value, cuerpo: $('#mail-cuerpo').value };
     if (e.target.matches('[data-filtro-q]')) { state.auditor.q = e.target.value; refrescarAuditor(); }
   });
@@ -4062,6 +4578,16 @@ const COPILOTO_SUP = [
     if (e.target.matches('[data-filtro-jp]')) { state.auditor.jp = e.target.value; refrescarAuditor(); }
     if (e.target.matches('[data-cont-jp]')) { state.cont.jp = e.target.value; $('#board').innerHTML = tableroHtml(); }
   });
+  document.addEventListener('click', e => {
+    const d = e.target.closest('summary')?.parentElement;
+    if (!d || d.tagName !== 'DETAILS' || d.open || e.target.closest('[data-ai]')) return;
+    d.classList.add('details--abre');
+    setTimeout(() => d.classList.remove('details--abre'), 300);
+  }, true);
+  document.addEventListener('toggle', e => {
+    if (!e.target.matches?.('details.qg')) return;
+    quiebreGit(e.target.dataset.qg).abierto[e.target.dataset.ctx] = e.target.open;
+  }, true);
   $('#main').addEventListener('scroll', cerrarAi);
   $('#modal').addEventListener('scroll', cerrarAi, true);
   /* Cierra solo si el clic empieza fuera del modal (no al seleccionar texto y soltar afuera) */
