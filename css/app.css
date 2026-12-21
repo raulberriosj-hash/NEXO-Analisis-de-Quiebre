@@ -1,8 +1,8 @@
 /* ==========================================================================
-   NEXO AI · Cierre Cliente
+   NEXO IA · Cierre Cliente
    Usa las variables de inelcom-design-system/tokens.css. Las secciones 1 a 6
    replican la plataforma NEXO (igual que Agenda de red); desde la 7 están los
-   módulos nuevos: Auditor AI, vista de proyecto, Copiloto JP y Continuidad.
+   módulos nuevos: Auditor IA, vista de proyecto, Copiloto JP y Continuidad.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -31,7 +31,7 @@
   --resp-radius: 6px;
   --compartida-bg: var(--support-100);  --compartida-text: var(--support-800);
 
-  /* Identidad de NEXO AI: violeta de apoyo (secundaria e info en el DS) */
+  /* Identidad de NEXO IA: violeta de apoyo (secundaria e info en el DS) */
   --ai: var(--support-700);
   --ai-bg: var(--support-50);
   --ai-line: var(--support-200);
@@ -132,7 +132,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .sidenav__link:hover { background: var(--sidebar-surface); }
 .sidenav__link[aria-current="page"] { background: var(--neutral-0); color: var(--neutral-950); }
 .sidenav__label { white-space: nowrap; }
-/* Nueva sección NEXO AI: separada del menú actual por una línea */
+/* Nueva sección NEXO IA: separada del menú actual por una línea */
 .sidenav__group { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--sidebar-line); }
 .sidenav__heading {
   display: flex; align-items: center; gap: var(--space-2); height: 24px; margin-bottom: var(--space-2); padding: 0 var(--space-3);
@@ -346,7 +346,7 @@ textarea.input { height: auto; min-height: 64px; padding: var(--space-2) var(--s
 .compact td { height: 48px; }
 
 /* --------------------------------------------------------------------------
-   7. NEXO AI · elementos comunes
+   7. NEXO IA · elementos comunes
    -------------------------------------------------------------------------- */
 /* Etiqueta ✦ IA (Carbon "AI label"): marca el contenido generado y abre su explicación */
 .ai-label {
@@ -1075,11 +1075,6 @@ button.slist__row:hover strong { color: var(--text-brand); }
 .qg__multa .input { width: 140px; }
 .qg__grupo { margin: 0; padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
 .qg__grupo legend { padding: 0 var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
-.qg__prev summary { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); cursor: pointer; list-style: none; }
-.qg__prev summary::-webkit-details-marker { display: none; }
-.qg__prev summary .ic { width: 16px; height: 16px; transition: transform .15s; }
-.qg__prev[open] summary .ic { transform: rotate(90deg); }
-.qg__prev pre { margin-top: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--background-primary); font: inherit; font-size: var(--font-size-sm); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 .qg__foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border-default); }
 .qg__cambios { margin-right: auto; font-size: var(--font-size-sm); color: var(--text-secondary); }
 .qg__foot .btn:disabled { opacity: .5; cursor: not-allowed; }

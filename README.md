@@ -1,4 +1,4 @@
-# NEXO AI · Cierre Cliente (prototipo)
+# NEXO IA · Cierre Cliente (prototipo)
 
 Prototipo navegable de los módulos de inteligencia artificial para la etapa **Cierre Cliente** de NEXO B2B. Reutiliza el sidebar y el estilo de NEXO (igual que Agenda de red) y el **Inelcom Design System** (`inelcom-design-system/tokens.css`).
 
@@ -28,9 +28,9 @@ El rol se elige en el perfil del sidebar (Jefe de proyecto / Supervisor) y cambi
 |---|---|---|---|
 | Copiloto JP (inicio del JP: resumen del día, cartera, para hoy, novedades en tu cartera y copiloto a la derecha, expandible) + asistente de escalamiento | `#/copiloto` | JP | 10, 11, 12 |
 | Copiloto Supervisor (inicio del supervisor: avance de los JP, proyectos detenidos según SLA de ejemplo, mensaje sugerido por JP y copiloto a la derecha) | `#/equipo` | Supervisor | Nuevo requerimiento |
-| Auditor AI | `#/auditor` | Supervisor | 13 |
+| Auditor IA | `#/auditor` | Supervisor | 13 |
 | Continuidad (tablero) | `#/continuidad` | Ambos | 8 |
-| Vista de proyecto: Resumen AI · Auditoría · Tareas · Documentos · Notas · PEP / OC · Histórico | `#/proyecto/CHI-02481/resumen` | Ambos | 1, 2, 5–7 |
+| Vista de proyecto: Resumen IA · Auditoría · Tareas · Documentos · Notas · PEP / OC · Histórico | `#/proyecto/CHI-02481/resumen` | Ambos | 1, 2, 5–7 |
 
 ## Casos de ejemplo
 

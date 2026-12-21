@@ -1,12 +1,12 @@
 /* ==========================================================================
-   NEXO AI · Cierre Cliente — interfaz
+   NEXO IA · Cierre Cliente — interfaz
    Navegación por hash (#/auditor, #/copiloto, #/continuidad,
    #/proyecto/CHI-02481/auditoria). Lee los datos de js/data.js.
    Índice:
      1. Utilidades           5. Vista de proyecto
      2. Estado y navegación  6. Copiloto JP y escalamiento
      3. Piezas comunes       7. Continuidad
-     4. Auditor AI           8. Panel lateral, IA, eventos e inicio
+     4. Auditor IA           8. Panel lateral, IA, eventos e inicio
    ========================================================================== */
 (() => {
   'use strict';
@@ -63,7 +63,7 @@
   const VISTAS = {
     copiloto:    { titulo: 'Copiloto JP',  roles: ['jp', 'supervisor'] },
     equipo:      { titulo: 'Copiloto Supervisor', roles: ['jp', 'supervisor'] },
-    auditor:     { titulo: 'Auditor AI',   roles: ['jp', 'supervisor'] },
+    auditor:     { titulo: 'Auditor IA',   roles: ['jp', 'supervisor'] },
     continuidad: { titulo: 'Continuidad',  roles: ['jp', 'supervisor'] },
   };
   const inicio = () => PERFILES[state.rol].inicio;
@@ -130,7 +130,7 @@
     } else if (VISTAS[r.vista] && VISTAS[r.vista].roles.includes(state.rol)) {
       state.origen = r.vista;
       titulo = VISTAS[r.vista].titulo;
-      crumbs = `<span>NEXO AI</span>${ic('i-chevron-right')}<span>Cierre Cliente</span>`;
+      crumbs = `<span>NEXO IA</span>${ic('i-chevron-right')}<span>Cierre Cliente</span>`;
       html = { auditor: vistaAuditor, copiloto: vistaCopiloto, equipo: vistaEquipo, continuidad: vistaContinuidad }[r.vista]();
     } else {
       location.replace(`#/${inicio()}`);
@@ -139,7 +139,7 @@
 
     $('#titulo').textContent = titulo;
     $('#crumbs').innerHTML = crumbs;
-    document.title = `${titulo} · NEXO AI`;
+    document.title = `${titulo} · NEXO IA`;
     const activa = r.vista === 'proyecto' ? null : r.vista;
     $$('.sidenav__link[data-ruta]').forEach(a => {
       if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -220,7 +220,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Auditor AI (Supervisor)
+     4. Auditor IA (Supervisor)
      ------------------------------------------------------------------------ */
   function filasAuditor() {
     const f = state.auditor;
@@ -314,11 +314,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Vista de proyecto (Resumen AI · Auditoría · Tareas · Documentos ·
+     5. Vista de proyecto (Resumen IA · Auditoría · Tareas · Documentos ·
         Notas · PEP / OC · Histórico)
      ------------------------------------------------------------------------ */
   const TABS = [
-    { id: 'resumen', label: 'Resumen AI', icono: 'i-sparkles' },
+    { id: 'resumen', label: 'Resumen IA', icono: 'i-sparkles' },
     { id: 'auditoria', label: 'Auditoría', icono: 'i-shield-check' },
     { id: 'tareas', label: 'Tareas', icono: 'i-list-checks' },
     { id: 'documentos', label: 'Documentos', icono: 'i-file-text' },
@@ -382,7 +382,7 @@
       </section>`;
   }
 
-  /* --- Pestaña Resumen AI (pág. 1) --- */
+  /* --- Pestaña Resumen IA (pág. 1) --- */
   function panelResumen(p) {
     const estadoFlujo = r => r === 'Finalizado' ? `<span class="flow-state c-ok">${ic('i-circle-check')}Finalizado</span>` : tagResp(r);
     return `
@@ -446,7 +446,7 @@
         </div>
         <span class="vs__arrow">${ic('i-arrow-right')}</span>
         <div class="vs__box vs__box--ai">
-          <span class="vs__label">${ic('i-sparkles')}Detectado por NEXO AI ${aiLabel(aiInfo)}</span>
+          <span class="vs__label">${ic('i-sparkles')}Detectado por NEXO IA ${aiLabel(aiInfo)}</span>
           <div>${tagResp(p.detectado.resp)}</div>
           <span class="vs__quiebre">${esc(p.detectado.quiebre)}</span>
         </div>
@@ -650,7 +650,7 @@
             </div>
           </li>`).join('')}
       </ol>
-      <p class="caveat">${ic('i-info')}NEXO AI no modifica las notas: actualízalas en GIT si corresponde.</p>`;
+      <p class="caveat">${ic('i-info')}NEXO IA no modifica las notas: actualízalas en GIT si corresponde.</p>`;
   }
 
   /* --- Pestaña PEP / OC (pág. 1) --- */
@@ -669,7 +669,7 @@
         <h3 class="section-title" style="margin-bottom:var(--space-3)">Órdenes de compra</h3>
         <div class="answer-table">
           <table class="table compact">
-            <thead><tr><th scope="col">N° OC</th><th scope="col">Fecha</th><th scope="col">Proveedor</th><th scope="col">Monto neto</th><th scope="col">Validación NEXO AI</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
+            <thead><tr><th scope="col">N° OC</th><th scope="col">Fecha</th><th scope="col">Proveedor</th><th scope="col">Monto neto</th><th scope="col">Validación NEXO IA</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
             <tbody>
               <tr>
                 <td class="mono">${esc(numero)}</td>
@@ -1341,7 +1341,7 @@
           <div class="field"><label for="mail-cuerpo">Mensaje</label><textarea id="mail-cuerpo" class="input" data-borrador="${id}" rows="13">${esc(borrador.cuerpo)}</textarea></div>
           <div class="modal__acciones">
             <button type="button" class="btn btn--primary" data-copiar-correo>${ic('i-copy')}Copiar correo</button>
-            <span class="caveat">NEXO AI no envía correos: pégalo en el tuyo.</span>
+            <span class="caveat">NEXO IA no envía correos: pégalo en el tuyo.</span>
           </div>
         </section>
         <section class="modal__sec">
@@ -1468,7 +1468,7 @@
   /* --- Mantenedor del quiebre en GIT ---
      El JP edita los campos de la planilla de quiebres; NEXO arma el texto
      con la plantilla y la automatización lo carga en GIT cada hora.
-     NEXO AI solo sugiere valores: el JP decide qué aplicar y envía. */
+     NEXO IA solo sugiere valores: el JP decide qué aplicar y envía. */
   const RESP_GIT = Object.fromEntries(QUIEBRE_GIT.responsabilidades.map(r => [r.nombre, r]));
   const CAMPOS_Q = {
     resp: 'Responsabilidad', causa: 'Tipo de causa', comentario: 'Comentario JP', accion: 'Acción', accionFecha: 'Fecha de la acción',
@@ -1500,7 +1500,7 @@
     };
   }
 
-  /* Valores que NEXO AI propone según la responsabilidad detectada en GIT */
+  /* Valores que NEXO IA propone según la responsabilidad detectada en GIT */
   function sugerenciasIA(p) {
     const base = quiebreBase(p);
     const s = {};
@@ -1524,17 +1524,6 @@
     }
     return state.quiebres[id];
   }
-
-  const textoQuiebre = v => [
-    `Responsable: ${v.resp}`,
-    `Tipo de Causa: ${v.causa}`,
-    `Comentario JP: ${v.comentario}`,
-    `Acción: ${v.accionFecha} - ${v.accion}`,
-    `Multa: ${v.multa}`,
-    `Valor Multa: ${v.multa === 'SI' ? v.valor : 0}`,
-    `Ult. Contacto: ${v.contactoFecha} - ${v.contacto} - ${v.telefono}`,
-    `Termometro: ${v.termometro}`,
-  ].join('|\n');
 
   const textoSug = (c, v) => c === 'resp' ? `${v} · ${RESP_GIT[v].lado}` : v;
 
@@ -1568,13 +1557,13 @@
       ? ['borrador', 'Borrador sin enviar']
       : q.estado === 'pendiente' ? ['pendiente', `Pendiente GIT · se carga a las ${QUIEBRE_GIT.ejecucion.proxima}`] : ['cargado', `Cargado en GIT · ${q.cuando}`];
     const banner = ocultas.length && !pendientes.length
-      ? `<p class="qg__nota qg__nota--neutra">${ic('i-x')}Descartaste ${ocultas.length === 1 ? 'una sugerencia' : `${ocultas.length} sugerencias`} de NEXO AI.<button type="button" class="qg__link" data-q-sug-ver>Ver de nuevo</button></p>`
+      ? `<p class="qg__nota qg__nota--neutra">${ic('i-x')}Descartaste ${ocultas.length === 1 ? 'una sugerencia' : `${ocultas.length} sugerencias`} de NEXO IA.<button type="button" class="qg__link" data-q-sug-ver>Ver de nuevo</button></p>`
       : Object.keys(sug).length
       ? pendientes.length
-        ? `<div class="qg__ai">${ic('i-sparkles')}<div class="qg__ai-txt"><strong>NEXO AI sugiere cambiar ${pendientes.length} ${pendientes.length === 1 ? 'campo' : 'campos'}</strong><span>${esc(motivo || '')}</span></div><div class="qg__ai-btns"><button type="button" class="btn btn--secondary btn--sm" data-q-sug-todo>Aplicar sugerencias</button><button type="button" class="btn btn--ghost btn--sm" data-q-nosug-todo>Descartar</button></div></div>`
-        : cambios.length ? `<p class="qg__nota">${ic('i-circle-check')}Aplicaste las sugerencias de NEXO AI. Revisa los campos y envía el quiebre a GIT.</p>` : ''
+        ? `<div class="qg__ai">${ic('i-sparkles')}<div class="qg__ai-txt"><strong>NEXO IA sugiere cambiar ${pendientes.length} ${pendientes.length === 1 ? 'campo' : 'campos'}</strong><span>${esc(motivo || '')}</span></div><div class="qg__ai-btns"><button type="button" class="btn btn--secondary btn--sm" data-q-sug-todo>Aplicar sugerencias</button><button type="button" class="btn btn--ghost btn--sm" data-q-nosug-todo>Descartar</button></div></div>`
+        : cambios.length ? `<p class="qg__nota">${ic('i-circle-check')}Aplicaste las sugerencias de NEXO IA. Revisa los campos y envía el quiebre a GIT.</p>` : ''
       : Object.keys(todas).length ? ''
-      : `<p class="qg__nota">${ic(motivo === null && P[id].detectado.resp === 'Determinar' ? 'i-info' : 'i-circle-check')}${P[id].detectado.resp === 'Determinar' ? 'NEXO AI no tiene evidencia suficiente en GIT para sugerir cambios.' : 'El quiebre es consistente con las evidencias de GIT: NEXO AI no sugiere cambios.'}</p>`;
+      : `<p class="qg__nota">${ic(motivo === null && P[id].detectado.resp === 'Determinar' ? 'i-info' : 'i-circle-check')}${P[id].detectado.resp === 'Determinar' ? 'NEXO IA no tiene evidencia suficiente en GIT para sugerir cambios.' : 'El quiebre es consistente con las evidencias de GIT: NEXO IA no sugiere cambios.'}</p>`;
     return `
       <details class="qg" data-qg="${id}" data-ctx="${ctx}"${q.abierto[ctx] ? ' open' : ''}>
         <summary class="qg__head">
@@ -1607,10 +1596,6 @@
             ${campo('telefono', `<input type="tel" id="${fid('telefono')}" class="input" data-qf="telefono" value="${esc(v.telefono)}">`)}
           </div>
         </fieldset>
-        <details class="qg__prev">
-          <summary>${ic('i-chevron-right')}Ver plantilla quiebre</summary>
-          <pre>${esc(textoQuiebre(v))}</pre>
-        </details>
         <div class="qg__foot">
           <span class="qg__cambios">${cambios.length ? `<strong>${cambios.length}</strong> ${cambios.length === 1 ? 'cambio' : 'cambios'} sin enviar` : 'Sin cambios por enviar'}</span>
           ${cambios.length ? `<button type="button" class="btn btn--secondary" data-q-descartar>Descartar</button>` : ''}
@@ -1629,14 +1614,12 @@
     const nuevo = tmp.firstElementChild;
     if (completo) {
       nuevo.open = caja.open;
-      const prevAbierto = caja.querySelector('.qg__prev')?.open;
       caja.replaceWith(nuevo);
-      if (prevAbierto) nuevo.querySelector('.qg__prev').open = true;
       const f = foco && (nuevo.querySelector(`[data-qf="${foco}"]:checked`) || nuevo.querySelector(`[data-qf="${foco}"]`) || nuevo.querySelector(foco));
       f?.focus();
       return;
     }
-    ['.qg__head .qg__estado', '.qg__resumen', '.qg__banner', '.qg__prev pre', '.qg__foot'].forEach(sel => { caja.querySelector(sel).innerHTML = nuevo.querySelector(sel).innerHTML; });
+    ['.qg__head .qg__estado', '.qg__resumen', '.qg__banner', '.qg__foot'].forEach(sel => { caja.querySelector(sel).innerHTML = nuevo.querySelector(sel).innerHTML; });
     const b = caja.querySelector('.qg__badge'), nb = nuevo.querySelector('.qg__badge');
     b.innerHTML = nb.innerHTML; b.hidden = nb.hidden;
     caja.querySelectorAll('[data-qwrap]').forEach(w => {
@@ -1770,7 +1753,7 @@
     if (aiBoton === btn) { cerrarAi(); return; }
     cerrarAi();
     pop.innerHTML = `
-      <div class="ai-pop__title">${ic('i-sparkles')}Generado por NEXO AI</div>
+      <div class="ai-pop__title">${ic('i-sparkles')}Generado por NEXO IA</div>
       <dl>
         <div><dt>Qué es</dt><dd>${esc(info.que)}</dd></div>
         <div><dt>Fuentes consultadas</dt><dd>${esc(info.fuentes)}</dd></div>
@@ -1811,7 +1794,7 @@
     if (!t.closest('#ai-pop')) cerrarAi();
 
     const soon = t.closest('[data-soon]');
-    if (soon) { e.preventDefault(); toast('Este módulo de NEXO no forma parte de NEXO AI.', 'i-info'); return; }
+    if (soon) { e.preventDefault(); toast('Este módulo de NEXO no forma parte de NEXO IA.', 'i-info'); return; }
 
     const copy = t.closest('[data-copy]');
     if (copy) { const c = COPIAS[copy.dataset.copy]; copiar(c.texto, c.aviso); confirmarCopia(copy); return; }

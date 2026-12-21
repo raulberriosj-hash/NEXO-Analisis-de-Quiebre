@@ -1,11 +1,11 @@
 /* ==========================================================================
-   NEXO AI · Datos de ejemplo (ficticios)
+   NEXO IA · Datos de ejemplo (ficticios)
    Toda la información es ilustrativa: proyectos, personas, montos y fechas.
-   Cada módulo (Auditor AI, Copiloto, Continuidad, vista de proyecto) lee de
+   Cada módulo (Auditor IA, Copiloto, Continuidad, vista de proyecto) lee de
    aquí, así los mismos proyectos cuentan la misma historia en todas partes.
    ========================================================================== */
 
-/* Fecha y hora del último análisis de NEXO AI */
+/* Fecha y hora del último análisis de NEXO IA */
 const ANALISIS = { fecha: 'Hoy', hora: '09:40' };
 
 /* Perfiles simulados (selector de rol en el sidebar) */
@@ -38,7 +38,7 @@ const RESPONSABLES = {
   Finalizado:  { label: 'Finalizado',    tono: 'finalizado' },
 };
 
-/* Fuentes de información que lee NEXO AI */
+/* Fuentes de información que lee NEXO IA */
 const FUENTES = [
   { id: 'git',       nombre: 'GIT',       detalle: 'Tareas, notas y adjuntos', estado: 'ok' },
   { id: 'nexo',      nombre: 'NEXO',      detalle: 'Quiebre y estado del proyecto', estado: 'ok' },
@@ -217,7 +217,7 @@ const PROYECTOS = [
     reportado: { resp: 'TIGO', quiebre: 'HEM en proceso' },
     detectado: { resp: 'Determinar', quiebre: 'Por determinar' },
     resultado: 'revisar', motivo: 'Sin tarea vigente',
-    resumen: 'Proyecto implementado. El quiebre indica HEM en proceso, pero no existe una tarea HEM vigente en GIT y la última nota tiene 19 días. NEXO AI no tiene evidencia suficiente para determinar el responsable.',
+    resumen: 'Proyecto implementado. El quiebre indica HEM en proceso, pero no existe una tarea HEM vigente en GIT y la última nota tiene 19 días. NEXO IA no tiene evidencia suficiente para determinar el responsable.',
     flujos: [
       { flujo: 'Facturación', situacion: 'Facturado', resp: 'Finalizado' },
       { flujo: 'Proveedores', situacion: 'Sin tarea vigente', resp: 'Determinar' },
@@ -930,7 +930,7 @@ const HOME_SUP = {
     { jp: 'Juan Herrera',   icono: 'i-alert-circle', tono: 'error',   texto: 'Juan Herrera no registra movimientos desde el 09/12.', cuando: 'Hace 8 días' },
     { jp: 'Matías Fuentes', icono: 'i-trending-down', tono: 'warning', texto: 'Matías Fuentes bajó de 31 a 16 movimientos semanales.', cuando: 'Esta semana' },
     { jp: 'Valentina Soto', icono: 'i-clock', tono: 'warning', texto: 'Vencen mañana 5 seguimientos a TIGO de Valentina Soto.', cuando: 'Mañana' },
-    { jp: 'Camila Rojas',   icono: 'i-refresh', tono: 'brand', texto: 'Camila Rojas actualizó 6 quiebres con la sugerencia de NEXO AI.', cuando: 'Hoy 08:50' },
+    { jp: 'Camila Rojas',   icono: 'i-refresh', tono: 'brand', texto: 'Camila Rojas actualizó 6 quiebres con la sugerencia de NEXO IA.', cuando: 'Hoy 08:50' },
     { jp: 'Diego Muñoz',    icono: 'i-circle-check', tono: 'success', texto: 'Diego Muñoz cerró 2 proyectos en NEXO.', cuando: 'Ayer' },
     { jp: 'Fernanda Lagos', icono: 'i-send', tono: 'success', texto: 'Fernanda Lagos escaló 3 solicitudes a TIGO dentro del plazo.', cuando: 'Ayer' },
   ],
@@ -1004,7 +1004,7 @@ const EQUIPO = [
     ],
     mensaje: 'Hola Camila, ¿cómo vas?\n\nTu cartera viene avanzando bien. Solo me quedan dos pendientes: las firmas del acta de CHI-02481 (5 días) y el escalamiento de la HEM de CHI-00216 (9 días). Hoy vence además el envío a monitoreo de CHI-00324.\n\nSaludos,\nRodrigo',
     actividad: [
-      { fecha: '17 dic', texto: 'Actualizó 6 quiebres con la sugerencia de NEXO AI.' },
+      { fecha: '17 dic', texto: 'Actualizó 6 quiebres con la sugerencia de NEXO IA.' },
       { fecha: '16 dic', texto: 'Solicitó el acta de CHI-00652.' },
       { fecha: '15 dic', texto: 'Cerró CHI-00198 en NEXO.' },
     ],
@@ -1021,7 +1021,7 @@ const EQUIPO = [
       { id: 'CHI-02062', cliente: 'Clínica Valparaíso', accion: 'Seguimiento de acta', cat: 'tigo', dias: 6 },
       { id: 'CHI-02066', cliente: 'Aguas del Valle', accion: 'Seguimiento HEM', cat: 'tigo', dias: 6 },
     ],
-    mensaje: 'Hola Valentina, ¿cómo vas?\n\nTe aviso que mañana vencen 5 seguimientos a TIGO (CHI-02051, 02055, 02058, 02062 y 02066). Si alguno no tiene respuesta, NEXO AI te puede preparar el correo de escalamiento.\n\nSaludos,\nRodrigo',
+    mensaje: 'Hola Valentina, ¿cómo vas?\n\nTe aviso que mañana vencen 5 seguimientos a TIGO (CHI-02051, 02055, 02058, 02062 y 02066). Si alguno no tiene respuesta, NEXO IA te puede preparar el correo de escalamiento.\n\nSaludos,\nRodrigo',
     actividad: [
       { fecha: '17 dic', texto: 'Creó la tarea de monitoreo de CHI-02070.' },
       { fecha: '16 dic', texto: 'Adjuntó evidencia final de CHI-02487.' },

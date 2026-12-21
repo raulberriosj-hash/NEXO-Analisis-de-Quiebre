@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NEXO AI · Cierre Cliente</title>
+  <title>NEXO IA · Cierre Cliente</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIyLjIgNDYuNjggMjA3LjgyIDIwNy44MiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48ZyBmaWxsPSIjMTNiNmNmIj48cGF0aCBkPSJNMTQxLjQ1LDgzLjUxQTIxLjc4LDIxLjc4LDAsMCwwLDEwNC4yLDk4LjlhMjEuNTcsMjEuNTcsMCwwLDAsNi4zLDE1LjU1LDIyLjE2LDIyLjE2LDAsMCwwLDMwLjk1LDBBMjAuNzQsMjAuNzQsMCwwLDAsMTQ4LDk4LjlhMjAuMjIsMjAuMjIsMCwwLDAtNi41Ni0xNS4zOW0yMS40MSw1Mi4yMkMxNTIuNjQsMTQ1LjgxLDE0MC40NiwxNTEsMTI2LDE1MXMtMjYuNi01LjE4LTM2LjgyLTE1LjI2Uzc0LDExMy4xOSw3NCw5OC45QTUwLjI5LDUwLjI5LDAsMCwxLDg5LjIyLDYyLjA5Qzk5LjQ0LDUxLjg3LDExMS42Miw0Ni42OCwxMjYsNDYuNjhzMjYuNiw1LjE5LDM2LjgyLDE1LjQxQTQ5Ljg5LDQ5Ljg5LDAsMCwxLDE3OC4yNyw5OC45YzAsMTQuMjktNS4xOSwyNi42MS0xNS40MSwzNi44MyIvPjxyZWN0IHg9IjUyLjM1IiB5PSIxNzIuNTEiIHdpZHRoPSIxNDcuNTMiIGhlaWdodD0iMzAuMjUiLz48cmVjdCB4PSI3Ny41MiIgeT0iMjI0LjI2IiB3aWR0aD0iOTcuMTgiIGhlaWdodD0iMzAuMjQiLz48L2c+PC9zdmc+Cg==">
   <style>
 /* Inelcom Design System — tokens CSS generados desde tokens.json (tema claro). */
@@ -224,10 +224,10 @@
 </style>
   <style>
 /* ==========================================================================
-   NEXO AI · Cierre Cliente
+   NEXO IA · Cierre Cliente
    Usa las variables de inelcom-design-system/tokens.css. Las secciones 1 a 6
    replican la plataforma NEXO (igual que Agenda de red); desde la 7 están los
-   módulos nuevos: Auditor AI, vista de proyecto, Copiloto JP y Continuidad.
+   módulos nuevos: Auditor IA, vista de proyecto, Copiloto JP y Continuidad.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -256,7 +256,7 @@
   --resp-radius: 6px;
   --compartida-bg: var(--support-100);  --compartida-text: var(--support-800);
 
-  /* Identidad de NEXO AI: violeta de apoyo (secundaria e info en el DS) */
+  /* Identidad de NEXO IA: violeta de apoyo (secundaria e info en el DS) */
   --ai: var(--support-700);
   --ai-bg: var(--support-50);
   --ai-line: var(--support-200);
@@ -357,7 +357,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .sidenav__link:hover { background: var(--sidebar-surface); }
 .sidenav__link[aria-current="page"] { background: var(--neutral-0); color: var(--neutral-950); }
 .sidenav__label { white-space: nowrap; }
-/* Nueva sección NEXO AI: separada del menú actual por una línea */
+/* Nueva sección NEXO IA: separada del menú actual por una línea */
 .sidenav__group { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--sidebar-line); }
 .sidenav__heading {
   display: flex; align-items: center; gap: var(--space-2); height: 24px; margin-bottom: var(--space-2); padding: 0 var(--space-3);
@@ -571,7 +571,7 @@ textarea.input { height: auto; min-height: 64px; padding: var(--space-2) var(--s
 .compact td { height: 48px; }
 
 /* --------------------------------------------------------------------------
-   7. NEXO AI · elementos comunes
+   7. NEXO IA · elementos comunes
    -------------------------------------------------------------------------- */
 /* Etiqueta ✦ IA (Carbon "AI label"): marca el contenido generado y abre su explicación */
 .ai-label {
@@ -1300,11 +1300,6 @@ button.slist__row:hover strong { color: var(--text-brand); }
 .qg__multa .input { width: 140px; }
 .qg__grupo { margin: 0; padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
 .qg__grupo legend { padding: 0 var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
-.qg__prev summary { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); cursor: pointer; list-style: none; }
-.qg__prev summary::-webkit-details-marker { display: none; }
-.qg__prev summary .ic { width: 16px; height: 16px; transition: transform .15s; }
-.qg__prev[open] summary .ic { transform: rotate(90deg); }
-.qg__prev pre { margin-top: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--background-primary); font: inherit; font-size: var(--font-size-sm); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 .qg__foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border-default); }
 .qg__cambios { margin-right: auto; font-size: var(--font-size-sm); color: var(--text-secondary); }
 .qg__foot .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -1496,7 +1491,7 @@ button.slist__row:hover strong { color: var(--text-brand); }
   <a class="skip-link" href="#main">Saltar al contenido</a>
 
   <!-- ===================================================================
-       SIDEBAR (igual al de NEXO) + nueva sección NEXO AI
+       SIDEBAR (igual al de NEXO) + nueva sección NEXO IA
        =================================================================== -->
   <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
     <div class="sidebar__inner">
@@ -1535,13 +1530,13 @@ button.slist__row:hover strong { color: var(--text-brand); }
           <li><a href="#" class="sidenav__link" data-soon><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span class="sidenav__label">Administración</span></a></li>
         </ul>
 
-        <!-- --- NUEVO: módulos de NEXO AI --- -->
+        <!-- --- NUEVO: módulos de NEXO IA --- -->
         <div class="sidenav__group">
-          <span class="sidenav__heading"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="sidenav__label">NEXO AI</span></span>
+          <span class="sidenav__heading"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="sidenav__label">NEXO IA</span></span>
           <ul>
             <li data-roles="jp supervisor"><a href="#/copiloto" class="sidenav__link" data-ruta="copiloto"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg><span class="sidenav__label">Copiloto JP</span></a></li>
             <li data-roles="jp supervisor"><a href="#/equipo" class="sidenav__link" data-ruta="equipo"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="sidenav__label">Copiloto Supervisor</span></a></li>
-            <li data-roles="jp supervisor"><a href="#/auditor" class="sidenav__link" data-ruta="auditor"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="sidenav__label">Auditor AI</span></a></li>
+            <li data-roles="jp supervisor"><a href="#/auditor" class="sidenav__link" data-ruta="auditor"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="sidenav__label">Auditor IA</span></a></li>
             <li data-roles="jp supervisor"><a href="#/continuidad" class="sidenav__link" data-ruta="continuidad"><svg class="ic" aria-hidden="true"><use href="#i-kanban"/></svg><span class="sidenav__label">Continuidad</span></a></li>
           </ul>
         </div>
@@ -1560,7 +1555,7 @@ button.slist__row:hover strong { color: var(--text-brand); }
     <header class="topbar">
       <div class="topbar__titles">
         <nav class="crumbs" id="crumbs" aria-label="Ruta"></nav>
-        <h1 class="topbar__title" id="titulo">NEXO AI</h1>
+        <h1 class="topbar__title" id="titulo">NEXO IA</h1>
       </div>
     </header>
 
@@ -1594,13 +1589,13 @@ button.slist__row:hover strong { color: var(--text-brand); }
 
   <script>
 /* ==========================================================================
-   NEXO AI · Datos de ejemplo (ficticios)
+   NEXO IA · Datos de ejemplo (ficticios)
    Toda la información es ilustrativa: proyectos, personas, montos y fechas.
-   Cada módulo (Auditor AI, Copiloto, Continuidad, vista de proyecto) lee de
+   Cada módulo (Auditor IA, Copiloto, Continuidad, vista de proyecto) lee de
    aquí, así los mismos proyectos cuentan la misma historia en todas partes.
    ========================================================================== */
 
-/* Fecha y hora del último análisis de NEXO AI */
+/* Fecha y hora del último análisis de NEXO IA */
 const ANALISIS = { fecha: 'Hoy', hora: '09:40' };
 
 /* Perfiles simulados (selector de rol en el sidebar) */
@@ -1633,7 +1628,7 @@ const RESPONSABLES = {
   Finalizado:  { label: 'Finalizado',    tono: 'finalizado' },
 };
 
-/* Fuentes de información que lee NEXO AI */
+/* Fuentes de información que lee NEXO IA */
 const FUENTES = [
   { id: 'git',       nombre: 'GIT',       detalle: 'Tareas, notas y adjuntos', estado: 'ok' },
   { id: 'nexo',      nombre: 'NEXO',      detalle: 'Quiebre y estado del proyecto', estado: 'ok' },
@@ -1812,7 +1807,7 @@ const PROYECTOS = [
     reportado: { resp: 'TIGO', quiebre: 'HEM en proceso' },
     detectado: { resp: 'Determinar', quiebre: 'Por determinar' },
     resultado: 'revisar', motivo: 'Sin tarea vigente',
-    resumen: 'Proyecto implementado. El quiebre indica HEM en proceso, pero no existe una tarea HEM vigente en GIT y la última nota tiene 19 días. NEXO AI no tiene evidencia suficiente para determinar el responsable.',
+    resumen: 'Proyecto implementado. El quiebre indica HEM en proceso, pero no existe una tarea HEM vigente en GIT y la última nota tiene 19 días. NEXO IA no tiene evidencia suficiente para determinar el responsable.',
     flujos: [
       { flujo: 'Facturación', situacion: 'Facturado', resp: 'Finalizado' },
       { flujo: 'Proveedores', situacion: 'Sin tarea vigente', resp: 'Determinar' },
@@ -2525,7 +2520,7 @@ const HOME_SUP = {
     { jp: 'Juan Herrera',   icono: 'i-alert-circle', tono: 'error',   texto: 'Juan Herrera no registra movimientos desde el 09/12.', cuando: 'Hace 8 días' },
     { jp: 'Matías Fuentes', icono: 'i-trending-down', tono: 'warning', texto: 'Matías Fuentes bajó de 31 a 16 movimientos semanales.', cuando: 'Esta semana' },
     { jp: 'Valentina Soto', icono: 'i-clock', tono: 'warning', texto: 'Vencen mañana 5 seguimientos a TIGO de Valentina Soto.', cuando: 'Mañana' },
-    { jp: 'Camila Rojas',   icono: 'i-refresh', tono: 'brand', texto: 'Camila Rojas actualizó 6 quiebres con la sugerencia de NEXO AI.', cuando: 'Hoy 08:50' },
+    { jp: 'Camila Rojas',   icono: 'i-refresh', tono: 'brand', texto: 'Camila Rojas actualizó 6 quiebres con la sugerencia de NEXO IA.', cuando: 'Hoy 08:50' },
     { jp: 'Diego Muñoz',    icono: 'i-circle-check', tono: 'success', texto: 'Diego Muñoz cerró 2 proyectos en NEXO.', cuando: 'Ayer' },
     { jp: 'Fernanda Lagos', icono: 'i-send', tono: 'success', texto: 'Fernanda Lagos escaló 3 solicitudes a TIGO dentro del plazo.', cuando: 'Ayer' },
   ],
@@ -2599,7 +2594,7 @@ const EQUIPO = [
     ],
     mensaje: 'Hola Camila, ¿cómo vas?\n\nTu cartera viene avanzando bien. Solo me quedan dos pendientes: las firmas del acta de CHI-02481 (5 días) y el escalamiento de la HEM de CHI-00216 (9 días). Hoy vence además el envío a monitoreo de CHI-00324.\n\nSaludos,\nRodrigo',
     actividad: [
-      { fecha: '17 dic', texto: 'Actualizó 6 quiebres con la sugerencia de NEXO AI.' },
+      { fecha: '17 dic', texto: 'Actualizó 6 quiebres con la sugerencia de NEXO IA.' },
       { fecha: '16 dic', texto: 'Solicitó el acta de CHI-00652.' },
       { fecha: '15 dic', texto: 'Cerró CHI-00198 en NEXO.' },
     ],
@@ -2616,7 +2611,7 @@ const EQUIPO = [
       { id: 'CHI-02062', cliente: 'Clínica Valparaíso', accion: 'Seguimiento de acta', cat: 'tigo', dias: 6 },
       { id: 'CHI-02066', cliente: 'Aguas del Valle', accion: 'Seguimiento HEM', cat: 'tigo', dias: 6 },
     ],
-    mensaje: 'Hola Valentina, ¿cómo vas?\n\nTe aviso que mañana vencen 5 seguimientos a TIGO (CHI-02051, 02055, 02058, 02062 y 02066). Si alguno no tiene respuesta, NEXO AI te puede preparar el correo de escalamiento.\n\nSaludos,\nRodrigo',
+    mensaje: 'Hola Valentina, ¿cómo vas?\n\nTe aviso que mañana vencen 5 seguimientos a TIGO (CHI-02051, 02055, 02058, 02062 y 02066). Si alguno no tiene respuesta, NEXO IA te puede preparar el correo de escalamiento.\n\nSaludos,\nRodrigo',
     actividad: [
       { fecha: '17 dic', texto: 'Creó la tarea de monitoreo de CHI-02070.' },
       { fecha: '16 dic', texto: 'Adjuntó evidencia final de CHI-02487.' },
@@ -2701,14 +2696,14 @@ const COPILOTO_SUP = [
 </script>
   <script>
 /* ==========================================================================
-   NEXO AI · Cierre Cliente — interfaz
+   NEXO IA · Cierre Cliente — interfaz
    Navegación por hash (#/auditor, #/copiloto, #/continuidad,
    #/proyecto/CHI-02481/auditoria). Lee los datos de js/data.js.
    Índice:
      1. Utilidades           5. Vista de proyecto
      2. Estado y navegación  6. Copiloto JP y escalamiento
      3. Piezas comunes       7. Continuidad
-     4. Auditor AI           8. Panel lateral, IA, eventos e inicio
+     4. Auditor IA           8. Panel lateral, IA, eventos e inicio
    ========================================================================== */
 (() => {
   'use strict';
@@ -2765,7 +2760,7 @@ const COPILOTO_SUP = [
   const VISTAS = {
     copiloto:    { titulo: 'Copiloto JP',  roles: ['jp', 'supervisor'] },
     equipo:      { titulo: 'Copiloto Supervisor', roles: ['jp', 'supervisor'] },
-    auditor:     { titulo: 'Auditor AI',   roles: ['jp', 'supervisor'] },
+    auditor:     { titulo: 'Auditor IA',   roles: ['jp', 'supervisor'] },
     continuidad: { titulo: 'Continuidad',  roles: ['jp', 'supervisor'] },
   };
   const inicio = () => PERFILES[state.rol].inicio;
@@ -2832,7 +2827,7 @@ const COPILOTO_SUP = [
     } else if (VISTAS[r.vista] && VISTAS[r.vista].roles.includes(state.rol)) {
       state.origen = r.vista;
       titulo = VISTAS[r.vista].titulo;
-      crumbs = `<span>NEXO AI</span>${ic('i-chevron-right')}<span>Cierre Cliente</span>`;
+      crumbs = `<span>NEXO IA</span>${ic('i-chevron-right')}<span>Cierre Cliente</span>`;
       html = { auditor: vistaAuditor, copiloto: vistaCopiloto, equipo: vistaEquipo, continuidad: vistaContinuidad }[r.vista]();
     } else {
       location.replace(`#/${inicio()}`);
@@ -2841,7 +2836,7 @@ const COPILOTO_SUP = [
 
     $('#titulo').textContent = titulo;
     $('#crumbs').innerHTML = crumbs;
-    document.title = `${titulo} · NEXO AI`;
+    document.title = `${titulo} · NEXO IA`;
     const activa = r.vista === 'proyecto' ? null : r.vista;
     $$('.sidenav__link[data-ruta]').forEach(a => {
       if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -2922,7 +2917,7 @@ const COPILOTO_SUP = [
   }
 
   /* ------------------------------------------------------------------------
-     4. Auditor AI (Supervisor)
+     4. Auditor IA (Supervisor)
      ------------------------------------------------------------------------ */
   function filasAuditor() {
     const f = state.auditor;
@@ -3016,11 +3011,11 @@ const COPILOTO_SUP = [
   }
 
   /* ------------------------------------------------------------------------
-     5. Vista de proyecto (Resumen AI · Auditoría · Tareas · Documentos ·
+     5. Vista de proyecto (Resumen IA · Auditoría · Tareas · Documentos ·
         Notas · PEP / OC · Histórico)
      ------------------------------------------------------------------------ */
   const TABS = [
-    { id: 'resumen', label: 'Resumen AI', icono: 'i-sparkles' },
+    { id: 'resumen', label: 'Resumen IA', icono: 'i-sparkles' },
     { id: 'auditoria', label: 'Auditoría', icono: 'i-shield-check' },
     { id: 'tareas', label: 'Tareas', icono: 'i-list-checks' },
     { id: 'documentos', label: 'Documentos', icono: 'i-file-text' },
@@ -3084,7 +3079,7 @@ const COPILOTO_SUP = [
       </section>`;
   }
 
-  /* --- Pestaña Resumen AI (pág. 1) --- */
+  /* --- Pestaña Resumen IA (pág. 1) --- */
   function panelResumen(p) {
     const estadoFlujo = r => r === 'Finalizado' ? `<span class="flow-state c-ok">${ic('i-circle-check')}Finalizado</span>` : tagResp(r);
     return `
@@ -3148,7 +3143,7 @@ const COPILOTO_SUP = [
         </div>
         <span class="vs__arrow">${ic('i-arrow-right')}</span>
         <div class="vs__box vs__box--ai">
-          <span class="vs__label">${ic('i-sparkles')}Detectado por NEXO AI ${aiLabel(aiInfo)}</span>
+          <span class="vs__label">${ic('i-sparkles')}Detectado por NEXO IA ${aiLabel(aiInfo)}</span>
           <div>${tagResp(p.detectado.resp)}</div>
           <span class="vs__quiebre">${esc(p.detectado.quiebre)}</span>
         </div>
@@ -3352,7 +3347,7 @@ const COPILOTO_SUP = [
             </div>
           </li>`).join('')}
       </ol>
-      <p class="caveat">${ic('i-info')}NEXO AI no modifica las notas: actualízalas en GIT si corresponde.</p>`;
+      <p class="caveat">${ic('i-info')}NEXO IA no modifica las notas: actualízalas en GIT si corresponde.</p>`;
   }
 
   /* --- Pestaña PEP / OC (pág. 1) --- */
@@ -3371,7 +3366,7 @@ const COPILOTO_SUP = [
         <h3 class="section-title" style="margin-bottom:var(--space-3)">Órdenes de compra</h3>
         <div class="answer-table">
           <table class="table compact">
-            <thead><tr><th scope="col">N° OC</th><th scope="col">Fecha</th><th scope="col">Proveedor</th><th scope="col">Monto neto</th><th scope="col">Validación NEXO AI</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
+            <thead><tr><th scope="col">N° OC</th><th scope="col">Fecha</th><th scope="col">Proveedor</th><th scope="col">Monto neto</th><th scope="col">Validación NEXO IA</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
             <tbody>
               <tr>
                 <td class="mono">${esc(numero)}</td>
@@ -4043,7 +4038,7 @@ const COPILOTO_SUP = [
           <div class="field"><label for="mail-cuerpo">Mensaje</label><textarea id="mail-cuerpo" class="input" data-borrador="${id}" rows="13">${esc(borrador.cuerpo)}</textarea></div>
           <div class="modal__acciones">
             <button type="button" class="btn btn--primary" data-copiar-correo>${ic('i-copy')}Copiar correo</button>
-            <span class="caveat">NEXO AI no envía correos: pégalo en el tuyo.</span>
+            <span class="caveat">NEXO IA no envía correos: pégalo en el tuyo.</span>
           </div>
         </section>
         <section class="modal__sec">
@@ -4170,7 +4165,7 @@ const COPILOTO_SUP = [
   /* --- Mantenedor del quiebre en GIT ---
      El JP edita los campos de la planilla de quiebres; NEXO arma el texto
      con la plantilla y la automatización lo carga en GIT cada hora.
-     NEXO AI solo sugiere valores: el JP decide qué aplicar y envía. */
+     NEXO IA solo sugiere valores: el JP decide qué aplicar y envía. */
   const RESP_GIT = Object.fromEntries(QUIEBRE_GIT.responsabilidades.map(r => [r.nombre, r]));
   const CAMPOS_Q = {
     resp: 'Responsabilidad', causa: 'Tipo de causa', comentario: 'Comentario JP', accion: 'Acción', accionFecha: 'Fecha de la acción',
@@ -4202,7 +4197,7 @@ const COPILOTO_SUP = [
     };
   }
 
-  /* Valores que NEXO AI propone según la responsabilidad detectada en GIT */
+  /* Valores que NEXO IA propone según la responsabilidad detectada en GIT */
   function sugerenciasIA(p) {
     const base = quiebreBase(p);
     const s = {};
@@ -4226,17 +4221,6 @@ const COPILOTO_SUP = [
     }
     return state.quiebres[id];
   }
-
-  const textoQuiebre = v => [
-    `Responsable: ${v.resp}`,
-    `Tipo de Causa: ${v.causa}`,
-    `Comentario JP: ${v.comentario}`,
-    `Acción: ${v.accionFecha} - ${v.accion}`,
-    `Multa: ${v.multa}`,
-    `Valor Multa: ${v.multa === 'SI' ? v.valor : 0}`,
-    `Ult. Contacto: ${v.contactoFecha} - ${v.contacto} - ${v.telefono}`,
-    `Termometro: ${v.termometro}`,
-  ].join('|\n');
 
   const textoSug = (c, v) => c === 'resp' ? `${v} · ${RESP_GIT[v].lado}` : v;
 
@@ -4270,13 +4254,13 @@ const COPILOTO_SUP = [
       ? ['borrador', 'Borrador sin enviar']
       : q.estado === 'pendiente' ? ['pendiente', `Pendiente GIT · se carga a las ${QUIEBRE_GIT.ejecucion.proxima}`] : ['cargado', `Cargado en GIT · ${q.cuando}`];
     const banner = ocultas.length && !pendientes.length
-      ? `<p class="qg__nota qg__nota--neutra">${ic('i-x')}Descartaste ${ocultas.length === 1 ? 'una sugerencia' : `${ocultas.length} sugerencias`} de NEXO AI.<button type="button" class="qg__link" data-q-sug-ver>Ver de nuevo</button></p>`
+      ? `<p class="qg__nota qg__nota--neutra">${ic('i-x')}Descartaste ${ocultas.length === 1 ? 'una sugerencia' : `${ocultas.length} sugerencias`} de NEXO IA.<button type="button" class="qg__link" data-q-sug-ver>Ver de nuevo</button></p>`
       : Object.keys(sug).length
       ? pendientes.length
-        ? `<div class="qg__ai">${ic('i-sparkles')}<div class="qg__ai-txt"><strong>NEXO AI sugiere cambiar ${pendientes.length} ${pendientes.length === 1 ? 'campo' : 'campos'}</strong><span>${esc(motivo || '')}</span></div><div class="qg__ai-btns"><button type="button" class="btn btn--secondary btn--sm" data-q-sug-todo>Aplicar sugerencias</button><button type="button" class="btn btn--ghost btn--sm" data-q-nosug-todo>Descartar</button></div></div>`
-        : cambios.length ? `<p class="qg__nota">${ic('i-circle-check')}Aplicaste las sugerencias de NEXO AI. Revisa los campos y envía el quiebre a GIT.</p>` : ''
+        ? `<div class="qg__ai">${ic('i-sparkles')}<div class="qg__ai-txt"><strong>NEXO IA sugiere cambiar ${pendientes.length} ${pendientes.length === 1 ? 'campo' : 'campos'}</strong><span>${esc(motivo || '')}</span></div><div class="qg__ai-btns"><button type="button" class="btn btn--secondary btn--sm" data-q-sug-todo>Aplicar sugerencias</button><button type="button" class="btn btn--ghost btn--sm" data-q-nosug-todo>Descartar</button></div></div>`
+        : cambios.length ? `<p class="qg__nota">${ic('i-circle-check')}Aplicaste las sugerencias de NEXO IA. Revisa los campos y envía el quiebre a GIT.</p>` : ''
       : Object.keys(todas).length ? ''
-      : `<p class="qg__nota">${ic(motivo === null && P[id].detectado.resp === 'Determinar' ? 'i-info' : 'i-circle-check')}${P[id].detectado.resp === 'Determinar' ? 'NEXO AI no tiene evidencia suficiente en GIT para sugerir cambios.' : 'El quiebre es consistente con las evidencias de GIT: NEXO AI no sugiere cambios.'}</p>`;
+      : `<p class="qg__nota">${ic(motivo === null && P[id].detectado.resp === 'Determinar' ? 'i-info' : 'i-circle-check')}${P[id].detectado.resp === 'Determinar' ? 'NEXO IA no tiene evidencia suficiente en GIT para sugerir cambios.' : 'El quiebre es consistente con las evidencias de GIT: NEXO IA no sugiere cambios.'}</p>`;
     return `
       <details class="qg" data-qg="${id}" data-ctx="${ctx}"${q.abierto[ctx] ? ' open' : ''}>
         <summary class="qg__head">
@@ -4309,10 +4293,6 @@ const COPILOTO_SUP = [
             ${campo('telefono', `<input type="tel" id="${fid('telefono')}" class="input" data-qf="telefono" value="${esc(v.telefono)}">`)}
           </div>
         </fieldset>
-        <details class="qg__prev">
-          <summary>${ic('i-chevron-right')}Ver plantilla quiebre</summary>
-          <pre>${esc(textoQuiebre(v))}</pre>
-        </details>
         <div class="qg__foot">
           <span class="qg__cambios">${cambios.length ? `<strong>${cambios.length}</strong> ${cambios.length === 1 ? 'cambio' : 'cambios'} sin enviar` : 'Sin cambios por enviar'}</span>
           ${cambios.length ? `<button type="button" class="btn btn--secondary" data-q-descartar>Descartar</button>` : ''}
@@ -4331,14 +4311,12 @@ const COPILOTO_SUP = [
     const nuevo = tmp.firstElementChild;
     if (completo) {
       nuevo.open = caja.open;
-      const prevAbierto = caja.querySelector('.qg__prev')?.open;
       caja.replaceWith(nuevo);
-      if (prevAbierto) nuevo.querySelector('.qg__prev').open = true;
       const f = foco && (nuevo.querySelector(`[data-qf="${foco}"]:checked`) || nuevo.querySelector(`[data-qf="${foco}"]`) || nuevo.querySelector(foco));
       f?.focus();
       return;
     }
-    ['.qg__head .qg__estado', '.qg__resumen', '.qg__banner', '.qg__prev pre', '.qg__foot'].forEach(sel => { caja.querySelector(sel).innerHTML = nuevo.querySelector(sel).innerHTML; });
+    ['.qg__head .qg__estado', '.qg__resumen', '.qg__banner', '.qg__foot'].forEach(sel => { caja.querySelector(sel).innerHTML = nuevo.querySelector(sel).innerHTML; });
     const b = caja.querySelector('.qg__badge'), nb = nuevo.querySelector('.qg__badge');
     b.innerHTML = nb.innerHTML; b.hidden = nb.hidden;
     caja.querySelectorAll('[data-qwrap]').forEach(w => {
@@ -4472,7 +4450,7 @@ const COPILOTO_SUP = [
     if (aiBoton === btn) { cerrarAi(); return; }
     cerrarAi();
     pop.innerHTML = `
-      <div class="ai-pop__title">${ic('i-sparkles')}Generado por NEXO AI</div>
+      <div class="ai-pop__title">${ic('i-sparkles')}Generado por NEXO IA</div>
       <dl>
         <div><dt>Qué es</dt><dd>${esc(info.que)}</dd></div>
         <div><dt>Fuentes consultadas</dt><dd>${esc(info.fuentes)}</dd></div>
@@ -4513,7 +4491,7 @@ const COPILOTO_SUP = [
     if (!t.closest('#ai-pop')) cerrarAi();
 
     const soon = t.closest('[data-soon]');
-    if (soon) { e.preventDefault(); toast('Este módulo de NEXO no forma parte de NEXO AI.', 'i-info'); return; }
+    if (soon) { e.preventDefault(); toast('Este módulo de NEXO no forma parte de NEXO IA.', 'i-info'); return; }
 
     const copy = t.closest('[data-copy]');
     if (copy) { const c = COPIAS[copy.dataset.copy]; copiar(c.texto, c.aviso); confirmarCopia(copy); return; }
